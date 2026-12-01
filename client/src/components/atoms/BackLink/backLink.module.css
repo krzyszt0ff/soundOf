@@ -1,0 +1,25 @@
+@layer components {
+  .backLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--accent-green-core);
+    transition: color 150ms, translate 150ms ease-out;
+  }
+
+  .backLink:hover {
+    color: var(--accent-green-glow);
+    translate: -2px 0;
+  }
+
+  .backLink:focus-visible {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .backLink:hover { translate: none; }
+  }
+}

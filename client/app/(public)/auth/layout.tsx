@@ -9,7 +9,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className={`${styles.blob} ${styles.blob3}`}></div>
             <div className={`${styles.blob} ${styles.blob4}`}></div>
         </div>
-      <div className="relative z-10">{children}</div>
+        
+      <main className={styles.content}>
+        <div className={styles.container}>{children}</div>
+      </main>
     </>
   );
 }

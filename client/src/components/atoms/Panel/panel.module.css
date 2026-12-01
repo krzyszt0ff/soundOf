@@ -1,0 +1,18 @@
+@layer components {
+  .panel {
+    background: var(--surface-bg);
+    border: var(--surface-border);
+    box-shadow: var(--surface-shadow);
+    border-radius: var(--radius-md);
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* rozmiary paddingu – nazwy muszą być takie same jak w typie "sm" | "md" | "lg" */
+  .sm { padding: 0.5rem; }
+  .md { padding: 1rem; }
+  .lg { padding: 2rem; }
+}

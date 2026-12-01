@@ -1,0 +1,5 @@
+@layer components {
+  .field { display: flex; flex-direction: column; gap: 0.25rem; }
+  .label { font-size: 0.75rem; color: var(--accent-green-core); }
+  .error { font-size: 0.75rem; color: var(--accent-red); }
+}

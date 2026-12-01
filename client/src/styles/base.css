@@ -1,7 +1,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
 }
 
 html::after {
@@ -15,4 +15,10 @@ html::after {
   mix-blend-mode: overlay;
   z-index: 1;
   pointer-events: none;
+}
+
+/* ICONS */
+.lucide {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }

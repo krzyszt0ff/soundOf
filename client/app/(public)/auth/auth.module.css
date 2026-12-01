@@ -1,82 +1,165 @@
-    .ambient {
-        width: 100vw;
-        height: 100vh;
-        z-index: 0;
-        position: fixed;
-        top: 0;
-        left: 0;
-        background-color: var(--background);
-    }
+.content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    min-height: 100dvh;
+    --page-padding: 1.5rem;
+    padding: var(--page-padding);
+}
 
-    .blob {
-        position: absolute;
-        aspect-ratio: 1/1;
-        border-radius: 50%;
-        filter: blur(100px);
-        opacity: .6;
-        will-change: transform;
-    }
+.container {
+    width: min(100%, 28rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
 
-    .blob1 {
-        width: 50vh;
-        background: var(--accent-green-glow);
-        animation: move1 18s ease-in-out infinite alternate;
-    }
+.title {
+    color: var(--accent-green-core);
+    font-size: 2.5rem;
+    text-shadow: var(--title-shadow);
+}
 
-    @keyframes move1 {
-        from {
-            transform: translate(0, 0);
-        }
+.subtitle {
+    color: var(--foreground-muted);
+    font-size: 1.5rem;
+    text-align: center;
+}
 
-        to {
-            transform: translate(80vw, 50vh);
-        }
-    }
+.titleGroup {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 0.25rem;
+}
 
-    .blob2 {
-        width: 60vw;
-        background: var(--accent-green-deep);
-        animation: move2 12s ease-in-out infinite alternate;
-    }
+.actions {
+    display: flex;
+    width: 100%;
+    gap: 0.75rem;
+    flex-direction: column;
+}
 
-    @keyframes move2 {
-        from {
-            transform: translate(80vw, 0);
-        }
+.card {
+    gap: 2rem;
+    aspect-ratio: 9 / 10;
+    max-height: calc(100dvh - 2 * var(--page-padding));
+    min-height: min-content;
+}
 
-        to {
-            transform: translate(5vw, 85vh);
-        }
-    }
 
-    .blob3 {
-        width: 50vw;
-        background: var(--accent-green-core);
-        animation: move3 10s ease-in-out infinite alternate;
-    }
+/* BACKGROUND */
+.ambient {
+    --ambient-intensity: 0.3;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 90% 80% at 50% 55%,
+        color-mix(in oklab, var(--accent-green-deep) 60%, transparent),
+        transparent 75%),
+        var(--background);
+}
 
-    @keyframes move3 {
-        from {
-            transform: translate(25vw, 70vh);
-        }
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    transparent 30%,
+    color-mix(in oklab, var(--background) 70%, transparent) 100%);
+}
 
-        to {
-            transform: translate(67vw, 10vh);
-        }
-    }
+.blob {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--w);
+    height: var(--h);
+    background: radial-gradient(closest-side,
+        var(--blob-color) 0%,
+        color-mix(in oklab, var(--blob-color) 85%, transparent) 25%,
+        color-mix(in oklab, var(--blob-color) 50%, transparent) 50%,
+        color-mix(in oklab, var(--blob-color) 15%, transparent) 75%,
+        transparent 100%);
+    opacity: var(--ambient-intensity);
+    mix-blend-mode: screen;
+    will-change: translate, rotate, scale;
+}
 
-    .blob4 {
-        width: 70vw;
-        background: var(--accent-green-deep);
-        animation: move4 15s ease-in-out infinite alternate;
-    }
+.blob1 {
+    --blob-color: var(--accent-green-glow);
+    --w: 55vmax;
+    --h: 50vmax;
+    opacity: calc(var(--ambient-intensity) * 0.5);
+    animation:
+        move1 23s ease-in-out infinite alternate,
+        spin 47s linear infinite,
+        breathe 13s ease-in-out infinite alternate;
+}
 
-    @keyframes move4 {
-        from {
-            transform: translate(10vw, 0vh);
-        }
+.blob2 {
+    --blob-color: var(--accent-green-deep);
+    --w: 85vmax;
+    --h: 75vmax;
+    animation:
+        move2 29s ease-in-out infinite alternate,
+        spin 61s linear infinite reverse,
+        breathe 17s ease-in-out infinite alternate;
+}
 
-        to {
-            transform: translate(20vw, 70vh);
-        }
-    }
+.blob3 {
+    --blob-color: var(--accent-green-core);
+    --w: 70vmax;
+    --h: 65vmax;
+    animation:
+        move3 19s ease-in-out infinite alternate,
+        spin 53s linear infinite,
+        breathe 11s ease-in-out infinite alternate;
+}
+
+.blob4 {
+    --blob-color: var(--accent-green-deep);
+    --w: 80vmax;
+    --h: 70vmax;
+    animation:
+        move4 31s ease-in-out infinite alternate,
+        spin 43s linear infinite reverse,
+        breathe 19s ease-in-out infinite alternate;
+}
+
+@keyframes move1 {
+    0%   { translate: -30vw -20vh; }
+    50%  { translate: 10vw 15vh; }
+    100% { translate: 25vw -10vh; }
+}
+@keyframes move2 {
+    0%   { translate: 25vw 20vh; }
+    50%  { translate: -15vw 5vh; }
+    100% { translate: -25vw -20vh; }
+}
+@keyframes move3 {
+    0%   { translate: 0 25vh; }
+    50%  { translate: 20vw -15vh; }
+    100% { translate: -20vw 0; }
+}
+@keyframes move4 {
+    0%   { translate: -20vw 15vh; }
+    50%  { translate: 15vw 20vh; }
+    100% { translate: 5vw -25vh; }
+}
+
+@keyframes spin {
+    to { rotate: 360deg; }
+}
+@keyframes breathe {
+    from { scale: 1; }
+    to   { scale: 1.25 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blob { animation-play-state: paused; }
+}

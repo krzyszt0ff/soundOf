@@ -1,0 +1,21 @@
+@layer components {
+  .link {
+    color: var(--accent-green-core);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    transition: color 150ms;
+  }
+
+  .link:hover {
+    color: var(--accent-green-glow);
+  }
+
+  .link:focus-visible {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: 2px;
+  }
+
+  .sm { font-size: 0.75rem; }
+  .md { font-size: 0.875rem; }
+  .lg { font-size: 1rem; }
+}

@@ -1,6 +1,7 @@
 :root {
   --background: #0c0c0c;
   --foreground: #f9f9f9;
+  --foreground-muted: color-mix(in srgb, var(--foreground) 75%, transparent);
 
   /* MAIN ACCENT COLORS */
   --accent-green-deep: #1c4a28;
@@ -26,6 +27,16 @@
   --neutral-300: #c5c9c6;
   --neutral-200: #dfe2e0;
 
+  /* SURFACES */
+  --surface-bg: color-mix(in srgb, var(--background) 50%, transparent);
+  --surface-border: 1px solid var(--accent-green-core);
+  --surface-shadow-color: color-mix(in srgb, var(--accent-green-core) 50%, transparent);
+  --surface-shadow: 5px 5px 0 var(--surface-shadow-color);
+  --radius-md: 0px;
+
+  /* TYPOGRAPHY */
+  --font-body: var(--font-geist-mono), ui-monospace, monospace;
+  --title-shadow: 3px 3px 0 var(--accent-green-deep);
 }
 
 @theme inline {

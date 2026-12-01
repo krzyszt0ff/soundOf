@@ -1,0 +1,16 @@
+.grid{
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+}
+
+.line{
+    height: 3px;
+    width: 100%;
+    background-color: var(--accent-green-core);
+    align-self: center;
+}
+
+.main{
+    align-items: center;
+    text-align: center;
+}

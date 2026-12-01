@@ -1,0 +1,33 @@
+::view-transition-old(.page-exit) {
+  animation: 150ms ease-in both page-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation: 300ms ease-out 150ms both page-in;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-exit) { animation-name: fade-out; }
+  ::view-transition-new(.page-enter) { animation-name: fade-in; }
+}

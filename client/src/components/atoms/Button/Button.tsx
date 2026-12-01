@@ -1,6 +1,3 @@
-// THIS MIGHT GET CHANGED IN THE FUTURE
-// POLYMORPHISM I HATE YOUUUU
-
 import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
 import styles from "./button.module.css";
