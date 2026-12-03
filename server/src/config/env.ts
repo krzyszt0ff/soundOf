@@ -10,6 +10,7 @@ const envSchema = z.object({
     JWT_SECRET: z.string(),
     CLIENT_BASE_URL: z.string(),
     NODE_ENV: z.string(),
+    SERVER_PUBLIC_URL: z.url(),
 });
 
 const parsed = envSchema.safeParse(process.env);

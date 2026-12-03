@@ -2,6 +2,9 @@ import { Request, Response } from "express";
 import { followParamsSchema, profileIdSchema, updateProfileSchema, paginationQuerySchema, searchProfileSchema } from "../schemas/profileSchemas.js";
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
+import { randomUUID } from "node:crypto";
+import { processAvatar } from "../services/imageService.js";
+import { storage } from "../services/storage/index.js";
 import * as z from 'zod';
 
 const profileSelect = {
@@ -33,14 +36,14 @@ export async function updateProfile(req: Request, res: Response) {
         });
     }
 
-    const {display_name, avatar_url, bio} = result.data;
+    const {display_name, bio} = result.data;
 
     // TBA: uploading avatars
 
     try {
         const profile = await prisma.userProfile.update({
             where: { id: userId },
-            data: { display_name, avatar_url, bio },
+            data: { display_name, bio },
             select: {
                 display_name: true,
                 avatar_url: true,
@@ -267,4 +270,85 @@ export async function searchProfiles(req: Request, res: Response) {
         console.error("Search profiles error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
+}
+
+export async function uploadAvatar(req: Request, res: Response) {
+    const userId = req.user?.id;
+    if (!userId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
+    if (!req.file) {
+        return res.status(400).json({ success: false, error: "No image provided or unsupported format" });
+    }
+
+    const current = await prisma.userProfile.findUnique({
+        where: { id: userId },
+        select: { avatar_key: true },
+    });
+    if (!current) {
+        return res.status(404).json({ success: false, error: "Profile not found" });
+    }
+
+    const avatar = await processAvatar(req.file.buffer).catch(() => null);
+    if (!avatar) {
+        return res.status(400).json({ success: false, error: "File is not a valid image" });
+    }
+
+    const key = `avatars/${userId}/${randomUUID()}.webp`;
+
+    const avatarUrl = await storage.save(key, avatar, "image/webp").catch((err) => {
+        console.error("Avatar storage error:", err);
+        return null;
+    });
+    if (!avatarUrl) {
+        return res.status(500).json({ success: false, error: "Could not save image" });
+    }
+
+    try {
+        await prisma.userProfile.update({
+            where: { id: userId },
+            data: { avatar_url: avatarUrl, avatar_key: key },
+        });
+    } catch (err) {
+        await storage.remove(key).catch(() => {});
+        console.error("Upload avatar error:", err);
+        return res.status(500).json({ success: false, error: "Database error occurred" });
+    }
+
+    if (current.avatar_key) {
+        await storage.remove(current.avatar_key).catch((err) => {
+            console.error("Old avatar cleanup failed:", err);
+        });
+    }
+
+    return res.status(200).json({ success: true, avatar_url: avatarUrl });
+}
+
+export async function removeAvatar(req: Request, res: Response) {
+    const userId = req.user?.id;
+    if (!userId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
+    const current = await prisma.userProfile.findUnique({
+        where: { id: userId },
+        select: { avatar_key: true },
+    });
+    if (!current) {
+        return res.status(404).json({ success: false, error: "Profile not found" });
+    }
+
+    await prisma.userProfile.update({
+        where: { id: userId },
+        data: { avatar_url: null, avatar_key: null },
+    });
+
+    if (current.avatar_key) {
+        await storage.remove(current.avatar_key).catch((err) => {
+            console.error("Avatar cleanup failed:", err);
+        });
+    }
+
+    return res.status(204).send();
 }

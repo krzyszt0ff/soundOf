@@ -14,6 +14,7 @@ model UserProfile {
 
     display_name     String?
     avatar_url      String?
+    avatar_key      String?
     bio             String?
     creation_date   DateTime @default(now())
 

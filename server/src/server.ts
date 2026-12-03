@@ -8,6 +8,8 @@ import { prisma } from './lib/prisma.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit'; 
+import { errorHandler } from './middleware/errorHandler.js';
+import { UPLOADS_DIR } from './services/storage/index.js';
 
 const app = express();
 app.use(express.json());
@@ -24,10 +26,14 @@ const musicLimiter = rateLimit({
   message: { success: false, error: "Too many requests, try again later" },
 });
 
+app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '1y', immutable: true }));
+
 app.use("/api/account", accountRouter);
 app.use("/api/profile", profileRouter);  
 app.use("/api/music", musicLimiter, musicRouter);
 app.use("/api/pins", pinRouter);
+
+app.use(errorHandler);
 
 app.get('/', (req, res) => {
   res.json({ message: 'SoundOf server is running a-ok!' });

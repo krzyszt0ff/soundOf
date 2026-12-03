@@ -1,12 +1,13 @@
 import express from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
-import { followProfile, unfollowProfile, updateProfile, viewProfile, getFollowers, getFollowing, searchProfiles } from '../controllers/profileController.js';
+import { followProfile, unfollowProfile, updateProfile, viewProfile, getFollowers, getFollowing, searchProfiles, uploadAvatar, removeAvatar } from '../controllers/profileController.js';
 import { getUserPins } from '../controllers/pinController.js';
+import { uploadImage } from '../middleware/uploadImage.js';
 
 const router = express.Router();
 
 // editing profile info
-// INPUT: display_name AND/OR avatar_url AND/OR bio
+// INPUT: display_name AND/OR bio
 // OUTPUT: succes: true, profile OR success: false, error
 router.patch("/me", requireAuth, updateProfile);
 
@@ -44,5 +45,15 @@ router.get("/:profile_id/following", requireAuth, getFollowing);
 // INPUT: (params) profile_id OR "me", (query) limit?, offset?
 // OUTPUT: success: true, pins OR success: false, error
 router.get("/:profile_id/pins", requireAuth, getUserPins);
+
+// uploading avatar
+// INPUT: multipart/form-data, field "avatar" (jpeg/png/webp, max 5 MB)
+// OUTPUT: success: true, avatar_url OR success: false, error
+router.post("/me/avatar", requireAuth, uploadImage.single("avatar"), uploadAvatar);
+
+// removing avatar
+// INPUT: -
+// OUTPUT: 204 No Content OR success: false, error
+router.delete("/me/avatar", requireAuth, removeAvatar);
 
 export default router;
