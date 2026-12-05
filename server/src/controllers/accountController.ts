@@ -38,6 +38,14 @@ export async function register(req : Request, res : Response) {
             }
         });
 
+        //automatically logs user in after registration
+        const token = jwt.sign({ id: newUser.id, role: newUser.user_role }, env.JWT_SECRET, { expiresIn: '1h' });
+
+        res.cookie('token', token, {
+            ...authCookieOptions,
+            maxAge: 60 * 60 * 1000,
+        });
+
         return res.status(201).json({
             success: true,
             userId: newUser.id,

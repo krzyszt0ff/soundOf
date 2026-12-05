@@ -149,3 +149,6 @@ dist
 .agents
 .claude
 .windsurf
+
+# uploaded images (eg. avatars)
+uploads/avatars/
