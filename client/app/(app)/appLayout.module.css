@@ -1,0 +1,36 @@
+/* app/(app)/appLayout.module.css */
+.shell {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+        "main"
+        "nav";
+}
+
+.main {
+    grid-area: main;
+    min-width: 0;
+}
+
+.nav {
+    grid-area: nav;
+    position: sticky;
+    bottom: 0;
+}
+
+/* 768px = --breakpoint-m */
+@media (width >= 768px) {
+    .shell {
+        grid-template-columns: auto 1fr;
+        grid-template-rows: 1fr;
+        grid-template-areas: "nav main";
+    }
+
+    .nav {
+        top: 0;
+        bottom: auto;
+        height: 100dvh;
+        align-self: start;
+    }
+}

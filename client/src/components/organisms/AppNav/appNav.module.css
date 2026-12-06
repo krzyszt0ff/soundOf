@@ -1,0 +1,49 @@
+@layer components {
+    .nav {
+        background: var(--background);
+        border-top: var(--surface-border);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .list {
+        display: flex;
+        justify-content: space-around;
+        list-style: none;
+        margin: 0;
+        padding: 0.5rem;
+    }
+
+    .link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        color: var(--neutral-400);
+        text-decoration: none;
+    }
+
+    .link:hover { color: var(--accent-green-glow); }
+    .link[aria-current="page"] { color: var(--accent-green-core); }
+
+    /* 768px = --breakpoint-m */
+    @media (width >= 768px) {
+        .nav {
+            border-top: none;
+            border-right: var(--surface-border);
+            padding: 1.5rem 0;
+        }
+
+        .list {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .link {
+            flex-direction: row;
+            gap: 0.75rem;
+            font-size: 1rem;
+        }
+    }
+}
