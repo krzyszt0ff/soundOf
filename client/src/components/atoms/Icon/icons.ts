@@ -3,7 +3,7 @@ export {
     Upload, 
     User,
     ChevronDown,
-    Map,
+    MapIcon,
     EighthNotes,
     Bell,
     BellDot,

@@ -3,17 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { Map, EighthNotes, User, Bell } from "@/src/components/atoms/Icon/icons";
+import { MapIcon, EighthNotes, User, Bell } from "@/src/components/atoms/Icon/icons";
+import type { CurrentUser } from "@/src/types/user";
 import styles from "./appNav.module.css";
 
 const NAV_ITEMS = [
-    { href: "/", label: "Map", Icon: Map },
+    { href: "/", label: "Map", Icon: MapIcon },
     { href: "/discover", label: "Hub", Icon: EighthNotes },
     { href: "/notifications", label: "Notifications", Icon: Bell },
     { href: "/profile", label: "Profile", Icon: User },
 ];
 
-export function AppNav({ className }: { className?: string }) {
+type AppNavProps = {
+    user: Pick<CurrentUser, "username" | "avatarUrl">;
+    className?: string;
+};
+
+export function AppNav({ user, className }: AppNavProps) {
     const pathname = usePathname();
 
     return (
@@ -26,7 +32,12 @@ export function AppNav({ className }: { className?: string }) {
                             className={styles.link}
                             aria-current={pathname === href ? "page" : undefined}
                         >
-                            <Icon size={24} />
+                            {href === "/profile" && user.avatarUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={user.avatarUrl} alt="" className={styles.avatar} />
+                            ) : (
+                                <Icon size={24} />
+                            )}
                             <span>{label}</span>
                         </Link>
                     </li>

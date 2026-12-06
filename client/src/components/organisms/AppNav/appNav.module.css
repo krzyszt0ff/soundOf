@@ -24,6 +24,18 @@
         text-decoration: none;
     }
 
+    .link:focus-visible {
+        outline: 2px solid var(--accent-green-glow);
+        outline-offset: 2px;
+    }
+
+    .avatar {
+        width: 24px;
+        height: 24px;
+        object-fit: cover;
+        border: 1px solid currentColor;
+    }
+
     .link:hover { color: var(--accent-green-glow); }
     .link[aria-current="page"] { color: var(--accent-green-core); }
 
@@ -37,7 +49,7 @@
 
         .list {
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 2rem;
         }
 
         .link {
