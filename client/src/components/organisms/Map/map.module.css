@@ -1,0 +1,21 @@
+.map:global(.leaflet-container) {
+    height: 100%;
+    width: 100%;
+    background: var(--background);
+    font-family: inherit;
+}
+
+.placeholder {
+    height: 100%;
+    background: var(--background);
+}
+
+.map:global(.leaflet-container) :global(.leaflet-control-attribution) {
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    color: var(--neutral-500);
+    font-size: 0.625rem;
+}
+
+.map:global(.leaflet-container) :global(.leaflet-control-attribution a) {
+    color: var(--neutral-400);
+}

@@ -41,6 +41,10 @@
   /* LAYERS */
   --z-decor: -2; /* stuff under the noise layer, eg. image glow, map */
   --z-noise: -1; /* noise overlay */
+
+    /* NOISE */
+  --noise-image: url('/noise.jpg');
+  --noise-opacity: 0.2;
 }
 
 @theme inline {

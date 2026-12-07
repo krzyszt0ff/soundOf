@@ -1,13 +1,15 @@
-import { Button } from "@/src/components/atoms/Button/Button";
-import { logout } from "@/src/actions/auth";
+import { MapLoader } from "@/src/components/organisms/Map/MapLoader";
+import styles from "./hub.module.css";
+import { PageTransition } from "@/src/components/atoms/PageTransition/PageTransition";
 
-export default async function Hub() {
+export default function Hub() {
     return (
-        <div>
-            Hejka, to hub, mozesz sie tu wylogowac jak chcesz ogolem.
-            <form action={logout}>
-                <Button type="submit">Wyloguj</Button>
-            </form>
-        </div>
+        <PageTransition>
+            <div className={styles.main}>
+                <div className={styles.mapPage}>
+                    <MapLoader />
+                </div>
+            </div>
+        </PageTransition>
     );
 }
