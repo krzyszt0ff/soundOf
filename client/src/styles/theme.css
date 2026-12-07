@@ -37,6 +37,10 @@
   /* TYPOGRAPHY */
   --font-body: var(--font-geist-mono), ui-monospace, monospace;
   --title-shadow: 3px 3px 0 var(--accent-green-deep);
+
+  /* LAYERS */
+  --z-decor: -2; /* stuff under the noise layer, eg. image glow, map */
+  --z-noise: -1; /* noise overlay */
 }
 
 @theme inline {

@@ -9,5 +9,8 @@ export {
     BellDot,
     Globe,
     Users,
-    MapPin
+    MapPin,
+    Ellipsis,
+    Share,
+    SquareArrowRightExit,
  } from "lucide-react";

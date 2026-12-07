@@ -12,7 +12,7 @@ const profileSelect = {
     display_name: true,
     user: { select: { username: true } },
     bio: true,
-    _count: { select: { followers: true, following: true } }
+    _count: { select: { followers: true, following: true, pins: true } }
 } satisfies Prisma.UserProfileSelect;
 
 const miniProfileSelect = {

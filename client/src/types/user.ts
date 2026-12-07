@@ -5,4 +5,5 @@ export type CurrentUser = {
     bio: string | null;
     followers: number;
     following: number;
+    pins: number;
 };

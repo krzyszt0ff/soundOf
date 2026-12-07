@@ -11,7 +11,7 @@ type ProfileResponse = {
         display_name: string | null;
         bio: string | null;
         user: { username: string };
-        _count: { followers: number; following: number };
+        _count: { followers: number; following: number; pins: number };
     };
 };
 
@@ -34,6 +34,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
             bio: profile.bio,
             followers: profile._count.followers,
             following: profile._count.following,
+            pins: profile._count.pins,
         };
     } catch {
         return null;
