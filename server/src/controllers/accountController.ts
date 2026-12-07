@@ -43,7 +43,7 @@ export async function register(req : Request, res : Response) {
 
         res.cookie('token', token, {
             ...authCookieOptions,
-            maxAge: 60 * 60 * 1000,
+            maxAge: 60 * 60 * 1000 * 24 * 7,
         });
 
         return res.status(201).json({
@@ -88,7 +88,7 @@ export async function login(req : Request, res : Response) {
 
         res.cookie('token', token, {
             ...authCookieOptions,
-            maxAge: 60 * 60 * 1000,
+            maxAge: 60 * 60 * 1000 * 24 * 7,
         });
 
         return res.status(200).json({

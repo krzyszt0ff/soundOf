@@ -1,0 +1,29 @@
+@layer components {
+    .iconButton {
+        display: inline-grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--foreground-muted);
+        cursor: pointer;
+        transition: color 150ms, background-color 150ms;
+    }
+
+    .iconButton:hover {
+        color: var(--accent-green-glow);
+        /*background: color-mix(in oklab, var(--foreground) 8%, transparent); */
+    }
+
+    .iconButton:focus-visible {
+        outline: 2px solid var(--accent-green-glow);
+        outline-offset: 2px;
+    }
+
+    .iconButton:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

@@ -13,7 +13,7 @@ html::after {
   background-size: auto;
   opacity: 0.2;
   mix-blend-mode: overlay;
-  z-index: 1;
+  z-index: var(--z-noise);
   pointer-events: none;
 }
 

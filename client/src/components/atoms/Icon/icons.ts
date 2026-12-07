@@ -1,1 +1,16 @@
-export { ArrowLeft, Upload, User } from "lucide-react";
+export { 
+    ArrowLeft,
+    Upload, 
+    User,
+    ChevronDown,
+    MapIcon,
+    EighthNotes,
+    Bell,
+    BellDot,
+    Globe,
+    Users,
+    MapPin,
+    Ellipsis,
+    Share,
+    SquareArrowRightExit,
+ } from "lucide-react";
