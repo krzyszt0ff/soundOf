@@ -19,3 +19,12 @@
 .map:global(.leaflet-container) :global(.leaflet-control-attribution a) {
     color: var(--neutral-400);
 }
+
+.pin {
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
+}
+
+.pin svg {
+    display: block;
+    fill: color-mix(in srgb, currentColor 50%, transparent);
+}

@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useMap, useMapEvent } from "react-leaflet";
+import type { LatLngBounds, Map as LeafletMap } from "leaflet";
+import { fetchPinsInBounds, type Bounds, type MapPinData } from "@/src/api/pins";
+import { PinMarker } from "./PinMarker";
+
+const MIN_ZOOM_FOR_PINS = 10;
+
+function toBounds(b: LatLngBounds): Bounds {
+    return {
+        minLat: Math.max(b.getSouth(), -90),
+        maxLat: Math.min(b.getNorth(), 90),
+        minLon: Math.max(b.getWest(), -180),
+        maxLon: Math.min(b.getEast(), 180),
+    };
+}
+
+function paddedViewIfZoomedIn(map: LeafletMap): LatLngBounds | null {
+    return map.getZoom() >= MIN_ZOOM_FOR_PINS ? map.getBounds().pad(0.5) : null;
+}
+
+export function PinsLayer() {
+    const map = useMap();
+    const [query, setQuery] = useState<LatLngBounds | null>(() => paddedViewIfZoomedIn(map));
+    const [pins, setPins] = useState<MapPinData[]>([]);
+
+    useMapEvent("moveend", () => {
+        if (map.getZoom() < MIN_ZOOM_FOR_PINS) return;
+        if (query?.contains(map.getBounds())) return;
+        setQuery(map.getBounds().pad(0.5));
+    });
+
+    useEffect(() => {
+        if (!query) return;
+
+        const controller = new AbortController();
+
+        fetchPinsInBounds(toBounds(query), controller.signal)
+            .then(setPins)
+            .catch((err) => {
+                if (err instanceof DOMException && err.name === "AbortError") return;
+                console.error("Loading pins failed:", err);
+            });
+
+        return () => controller.abort();
+    }, [query]);
+
+    return pins.map((pin) => <PinMarker key={pin.id} pin={pin} />);
+}

@@ -1,6 +1,6 @@
 import express from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, likePin, unlikePin, viewPinComments } from "../controllers/pinController.js";
+import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, getPinsInBounds, likePin, unlikePin, viewPinComments } from "../controllers/pinController.js";
 
 const router = express.Router();
 
@@ -43,5 +43,10 @@ router.delete("/:id/comment/:commentId", requireAuth, deleteComment);
 // INPUT (params): (Pin) id
 // OUTPUT: 204 No Content OR success: false, error
 router.delete("/:id", requireAuth, deletePin);
+
+// loading pins inside a map rectangle (visible map area)
+// INPUT (query): minLat, minLon, maxLat, maxLon, limit (optional)
+// OUTPUT: success: true, pins (newest first) OR success: false, error
+router.get("/in-bounds", getPinsInBounds);
 
 export default router;

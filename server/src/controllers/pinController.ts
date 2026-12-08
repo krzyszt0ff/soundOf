@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import * as z from 'zod';
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
-import { createPinSchema, nearbyPinSchema, pinIdSchema, pinCommentSchema, commentParamsSchema } from "../schemas/pinSchemas.js";
+import { createPinSchema, nearbyPinSchema, pinIdSchema, pinCommentSchema, commentParamsSchema, boundsPinSchema } from "../schemas/pinSchemas.js";
 import { ensureTrackFromDeezer } from "../services/trackService.js";
 import { DeezerError } from "../services/deezerService.js";
 import { paginationQuerySchema, profileIdSchema } from "../schemas/profileSchemas.js";
@@ -384,12 +384,40 @@ export async function getUserPins(req: Request, res: Response) {
         console.error(`Get user pins error:`, err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
+}
 
-    const pins = await prisma.pin.findMany({
-        where: { user_id: targetId },
-        select: pinSelect,
-        orderBy: { publish_date: "desc" },
-        take: limit,
-        skip: offset,
-    });
+export async function getPinsInBounds(req: Request, res: Response) {
+    const result = boundsPinSchema.safeParse(req.query);
+    if (!result.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(result.error) });
+    }
+
+    const { minLat, minLon, maxLat, maxLon, limit } = result.data;
+
+    try {
+        const rows = await prisma.$queryRaw<{ id: string }[]>`
+            SELECT p.id
+            FROM "Pin" p
+            WHERE ST_SetSRID(ST_MakePoint(p.lon, p.lat), 4326)
+                  && ST_MakeEnvelope(${minLon}::float8, ${minLat}::float8,
+                                     ${maxLon}::float8, ${maxLat}::float8, 4326)
+            ORDER BY p.publish_date DESC
+            LIMIT ${limit}::int
+        `;
+
+        if (rows.length === 0) {
+            return res.status(200).json({ success: true, pins: [] });
+        }
+
+        const pins = await prisma.pin.findMany({
+            where: { id: { in: rows.map((r) => r.id) } },
+            select: pinSelect,
+            orderBy: { publish_date: "desc" },
+        });
+
+        return res.status(200).json({ success: true, pins });
+    } catch (err) {
+        console.error("Get pins in bounds error:", err);
+        return res.status(500).json({ success: false, error: "Database error occurred" });
+    }
 }

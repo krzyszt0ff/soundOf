@@ -29,3 +29,14 @@ export const commentParamsSchema = pinIdSchema.extend({
 export const pinCommentSchema = z.object({
     comment: z.string().trim().min(1).max(500),
 })
+
+export const boundsPinSchema = z.object({
+    minLat: z.coerce.number().min(-90).max(90),
+    minLon: z.coerce.number().min(-180).max(180),
+    maxLat: z.coerce.number().min(-90).max(90),
+    maxLon: z.coerce.number().min(-180).max(180),
+    limit: z.coerce.number().int().min(1).max(300).default(200),
+}).refine(
+    (b) => b.minLat <= b.maxLat && b.minLon <= b.maxLon,
+    { message: "Invalid bounds" },
+);

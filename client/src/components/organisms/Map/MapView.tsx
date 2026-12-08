@@ -5,6 +5,7 @@ import type { LatLngTuple } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { env } from "@/src/config/env";
 import styles from "./map.module.css";
+import { PinsLayer } from "./PinsLayer";
 
 const START_POSITION: LatLngTuple = [53.1325, 23.1688];
 
@@ -25,6 +26,7 @@ export default function MapView(){
                 attribution={ATTRIBUTION}
                 maxZoom={20}
             />
+            <PinsLayer />
         </MapContainer>
     );
 }
