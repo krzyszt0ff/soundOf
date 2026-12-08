@@ -13,7 +13,14 @@ const pinSelect = {
     lon: true,
     description: true,
     publish_date: true,
-    user: { select: { id: true, display_name: true, avatar_url: true } },
+    user: {
+        select: {
+            id: true,
+            display_name: true,
+            avatar_url: true,
+            user: { select: { username: true } },
+        },
+    },
     track: {
         select: {
             id: true,

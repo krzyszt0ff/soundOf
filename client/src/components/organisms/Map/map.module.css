@@ -21,6 +21,7 @@
 }
 
 .pin {
+    color: var(--pin-color);
     filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
 }
 
@@ -28,3 +29,66 @@
     display: block;
     fill: color-mix(in srgb, currentColor 50%, transparent);
 }
+
+.pinPopup {
+    filter: drop-shadow(5px 5px 0 color-mix(in srgb, var(--pin-color) 50%, transparent));
+}
+
+.pinPopup :global(.leaflet-popup-content-wrapper) {
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--pin-color);
+    border-radius: var(--radius-md);
+}
+
+.pinPopup :global(.leaflet-popup-content) {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.pinPopup :global(.leaflet-popup-tip) {
+    background: var(--background);
+    border: 1px solid var(--pin-color);
+    box-shadow: none;
+}
+
+.popupContent {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    text-align: center;
+}
+
+.pinPopup .popupContent p {
+    margin: 0;
+}
+
+.popupCover {
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    margin-bottom: 0.5rem;
+}
+
+.popupTitle {
+    font-size: 1.125rem;
+    color: var(--foreground);
+}
+
+.popupMeta {
+    font-size: 0.75rem;
+    color: var(--foreground-muted);
+}
+
+.popupAuthor {
+    color: var(--pin-color);
+}
+
+/* PIN COLORS */
+.cyan    { --pin-color: var(--accent-cyan); }
+.magenta { --pin-color: var(--accent-magenta); }
+.yellow  { --pin-color: var(--accent-yellow); }
+.green   { --pin-color: var(--accent-green-glow); }

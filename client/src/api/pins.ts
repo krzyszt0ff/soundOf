@@ -7,6 +7,8 @@ export type MapPinData = {
     trackName: string;
     artists: string[];
     coverUrl: string | null;
+    author: { username: string; displayName: string | null };
+    publishedAt: string;
 };
 
 export type Bounds = {
@@ -21,6 +23,8 @@ type PinsResponse = {
         id: string;
         lat: number;
         lon: number;
+        publish_date: string;
+        user: { display_name: string | null; user: { username: string } };
         track: {
             name: string;
             album: { cover_url: string | null };
@@ -48,5 +52,7 @@ export async function fetchPinsInBounds(bounds: Bounds, signal?: AbortSignal): P
         trackName: p.track.name,
         artists: p.track.artists.map((a) => a.artist.name),
         coverUrl: p.track.album.cover_url,
+        author: { username: p.user.user.username, displayName: p.user.display_name },
+        publishedAt: p.publish_date,
     }));
 }
