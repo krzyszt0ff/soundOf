@@ -9,7 +9,7 @@ import { PinPopup } from "./PinPopup";
 import { colorForId, type PinColor } from "./pinColors";
 import styles from "./map.module.css";
 
-const PIN_SIZE = 32;
+const PIN_SIZE = 40;
 
 const PIN_SVG = renderToStaticMarkup(<MapPin size={PIN_SIZE} />);
 
