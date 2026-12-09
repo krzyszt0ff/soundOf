@@ -12,8 +12,7 @@ model UserCredentials {
 model UserProfile {
     id              String @id
 
-    display_name     String?
-    avatar_url      String?
+    display_name    String?
     avatar_key      String?
     bio             String?
     creation_date   DateTime @default(now())

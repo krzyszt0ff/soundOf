@@ -48,7 +48,7 @@ router.get("/:profile_id/pins", requireAuth, getUserPins);
 
 // uploading avatar
 // INPUT: multipart/form-data, field "avatar" (jpeg/png/webp, max 5 MB)
-// OUTPUT: success: true, avatar_url OR success: false, error
+// OUTPUT: success: true, avatar_key OR success: false, error
 router.post("/me/avatar", requireAuth, uploadImage.single("avatar"), uploadAvatar);
 
 // removing avatar

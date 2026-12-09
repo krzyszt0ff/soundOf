@@ -17,7 +17,7 @@ const pinSelect = {
         select: {
             id: true,
             display_name: true,
-            avatar_url: true,
+            avatar_key: true,
             user: { select: { username: true } },
         },
     },
