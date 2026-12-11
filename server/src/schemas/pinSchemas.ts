@@ -1,10 +1,13 @@
 import * as z from 'zod';
+import { PinVisibility } from "../generated/prisma/enums.js";
 
 export const createPinSchema = z.object({
     deezer_track_id: z.coerce.number().int().positive(),
     lat: z.number().min(-90).max(90),
     lon: z.number().min(-180).max(180),
     description: z.string().trim().max(500).default(""),
+    visibility: z.enum(PinVisibility).default("public"),
+    hue: z.number().int().min(0).max(359).default(135),
 });
 
 export type CreatePinInput = z.infer<typeof createPinSchema>;

@@ -3,11 +3,9 @@
 import { Popup } from "react-leaflet";
 import type { MapPinData } from "@/src/api/pins";
 import styles from "./map.module.css";
-import type { PinColor } from "./pinColors";
 
 type PinPopupProps = {
     pin: MapPinData;
-    color: PinColor;
 };
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -16,9 +14,16 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
     year: "numeric",
 });
 
-export function PinPopup({ pin, color }: PinPopupProps) {
+export function PinPopup({ pin }: PinPopupProps) {
     return (
-        <Popup className={`${styles.pinPopup} ${styles[color]}`} closeButton={false} minWidth={160}>
+        <Popup
+            className={`${styles.pinPopup} pin-tint`}
+            closeButton={false}
+            minWidth={160}
+            eventHandlers={{
+                add: (e) => e.target.getElement()?.style.setProperty("--pin-hue", String(pin.hue)),
+            }}
+        >
             <div className={styles.popupContent}>
                 {pin.coverUrl && (
                     // eslint-disable-next-line @next/next/no-img-element

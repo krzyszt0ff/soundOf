@@ -1,3 +1,9 @@
+enum PinVisibility {
+    public
+    friends
+    private
+}
+
 model Pin {
     id String @id @default(uuid())
     track_id String
@@ -6,6 +12,8 @@ model Pin {
     description String
     user_id String
     publish_date DateTime @default(now())
+    visibility  PinVisibility @default(public)
+    hue Int @default(135) //using hsl to determine pin hue
 
     track Track @relation(fields: [track_id], references: [id], onDelete: Cascade)
     user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)

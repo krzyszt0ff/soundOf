@@ -13,6 +13,8 @@ const pinSelect = {
     lon: true,
     description: true,
     publish_date: true,
+    visibility: true,
+    hue: true,
     user: {
         select: {
             id: true,
@@ -52,7 +54,7 @@ export async function createPin(req: Request, res: Response) {
         });
     }
 
-    const { deezer_track_id, lat, lon, description } = result.data;
+    const { deezer_track_id, lat, lon, description, visibility, hue } = result.data;
 
     try {
         const trackId = await ensureTrackFromDeezer(deezer_track_id);
@@ -62,6 +64,8 @@ export async function createPin(req: Request, res: Response) {
                 lat,
                 lon,
                 description,
+                visibility,
+                hue,
                 track: { connect: { id: trackId } },
                 user: { connect: { id: userId } },
             },

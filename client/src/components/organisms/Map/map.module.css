@@ -38,6 +38,11 @@
     filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
 }
 
+.pin > span {
+    display: block;
+    color: var(--pin-color);
+}
+
 .pin svg {
     display: block;
     fill: color-mix(in srgb, currentColor 50%, transparent);
@@ -99,9 +104,3 @@
 .popupAuthor {
     color: var(--pin-color);
 }
-
-/* PIN COLORS */
-.cyan    { --pin-color: var(--accent-cyan); }
-.magenta { --pin-color: var(--accent-magenta); }
-.yellow  { --pin-color: var(--accent-yellow); }
-.green   { --pin-color: var(--accent-green-glow); }

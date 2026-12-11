@@ -22,3 +22,8 @@ html::after {
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
+
+/* PINS */
+.pin-tint {
+  --pin-color: hsl(var(--pin-hue, 135) 55% 45%);
+}
