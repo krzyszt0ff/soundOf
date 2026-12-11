@@ -12,7 +12,7 @@ router.post("/", requireAuth, createPin);
 // loading pins around a point (user's location)
 // INPUT (query): lat, lon, radius (optional, meters), limit (optional)
 // OUTPUT: success: true, pins (sorted by distance) OR success: false, error 
-router.get("/nearby", getNearbyPins);
+router.get("/nearby", requireAuth, getNearbyPins);
 
 // liking a pin (logged-in users only)
 // INPUT (params): id
@@ -47,6 +47,6 @@ router.delete("/:id", requireAuth, deletePin);
 // loading pins inside a map rectangle (visible map area)
 // INPUT (query): minLat, minLon, maxLat, maxLon, limit (optional)
 // OUTPUT: success: true, pins (newest first) OR success: false, error
-router.get("/in-bounds", getPinsInBounds);
+router.get("/in-bounds", requireAuth, getPinsInBounds);
 
 export default router;

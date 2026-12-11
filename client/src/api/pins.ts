@@ -43,7 +43,10 @@ export async function fetchPinsInBounds(bounds: Bounds, signal?: AbortSignal): P
         maxLon: bounds.maxLon.toFixed(6),
     });
 
-    const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/in-bounds?${params}`, { signal });
+    const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/in-bounds?${params}`, {
+        signal,
+        credentials: "include",
+    });
     if (!res.ok) throw new Error(`Pins request failed: ${res.status}`);
 
     const data = (await res.json()) as PinsResponse;

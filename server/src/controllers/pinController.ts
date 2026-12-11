@@ -6,6 +6,7 @@ import { createPinSchema, nearbyPinSchema, pinIdSchema, pinCommentSchema, commen
 import { ensureTrackFromDeezer } from "../services/trackService.js";
 import { DeezerError } from "../services/deezerService.js";
 import { paginationQuerySchema, profileIdSchema } from "../schemas/profileSchemas.js";
+import { visiblePinsSql, visiblePinsWhere } from "../services/pinVisibility.js";
 
 const pinSelect = {
     id: true,
@@ -383,7 +384,12 @@ export async function getUserPins(req: Request, res: Response) {
 
     try {
         const pins = await prisma.pin.findMany({
-            where: { user_id: targetId },
+            where: {
+                AND: [
+                    { user_id: targetId },
+                    visiblePinsWhere(userId),
+                ],
+            },
             select: pinSelect,
             orderBy: { publish_date: "desc" },
             take: limit,
@@ -398,6 +404,10 @@ export async function getUserPins(req: Request, res: Response) {
 }
 
 export async function getPinsInBounds(req: Request, res: Response) {
+    const viewerId = req.user?.id;
+    if (!viewerId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
     const result = boundsPinSchema.safeParse(req.query);
     if (!result.success) {
         return res.status(400).json({ success: false, error: z.flattenError(result.error) });
@@ -412,6 +422,7 @@ export async function getPinsInBounds(req: Request, res: Response) {
             WHERE ST_SetSRID(ST_MakePoint(p.lon, p.lat), 4326)
                   && ST_MakeEnvelope(${minLon}::float8, ${minLat}::float8,
                                      ${maxLon}::float8, ${maxLat}::float8, 4326)
+              AND ${visiblePinsSql(viewerId)}
             ORDER BY p.publish_date DESC
             LIMIT ${limit}::int
         `;
