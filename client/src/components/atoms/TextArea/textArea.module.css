@@ -1,0 +1,7 @@
+@layer components {
+  .textArea {
+    height: 6rem;
+    resize: vertical;
+    field-sizing: content;
+  }
+}

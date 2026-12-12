@@ -13,4 +13,6 @@ export {
     Ellipsis,
     Share,
     SquareArrowRightExit,
+    X,
+    Lock,
  } from "lucide-react";

@@ -1,0 +1,55 @@
+@layer components {
+  .fieldset {
+    min-width: 0;
+  }
+
+  .legend {
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--accent-green-core);
+  }
+
+  .options {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border: var(--surface-border);
+  }
+
+  .option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.5rem;
+    font-size: 0.875rem;
+    color: var(--foreground-muted);
+    cursor: pointer;
+    transition: color 150ms, background-color 150ms;
+  }
+
+  .option + .option {
+    border-left: var(--surface-border);
+  }
+
+  .option:hover {
+    color: var(--accent-green-glow);
+  }
+
+  .option:has(.radio:checked) {
+    background: var(--accent-green-deep);
+    color: var(--foreground);
+  }
+
+  .option:has(.radio:focus-visible) {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: -4px;
+  }
+
+  .radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}

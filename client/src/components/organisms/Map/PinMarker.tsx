@@ -1,14 +1,14 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Marker } from "react-leaflet";
-import { divIcon, type DivIcon } from "leaflet";
+import { divIcon, type DivIcon, type Marker as LeafletMarker } from "leaflet";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MapPin } from "@/src/components/atoms/Icon/icons";
 import type { MapPinData } from "@/src/api/pins";
 import { PinPopup } from "./PinPopup";
+import { PIN_SIZE } from "@/src/config/map";
 import styles from "./map.module.css";
-
-const PIN_SIZE = 40;
 
 const PIN_SVG = renderToStaticMarkup(<MapPin size={PIN_SIZE} />);
 
@@ -29,9 +29,21 @@ function getPinIcon(hue: number): DivIcon {
     return icon;
 }
 
-export function PinMarker({ pin }: { pin: MapPinData }) {
+type PinMarkerProps = {
+    pin: MapPinData;
+    autoOpen?: boolean;
+};
+
+export function PinMarker({ pin, autoOpen = false }: PinMarkerProps) {
+    const markerRef = useRef<LeafletMarker>(null);
+
+    useEffect(() => {
+        if (autoOpen) markerRef.current?.openPopup();
+    }, [autoOpen]);
+
     return (
         <Marker
+            ref={markerRef}
             position={[pin.lat, pin.lon]}
             icon={getPinIcon(pin.hue)}
             title={`${pin.trackName} — ${pin.artists.join(", ")}`}

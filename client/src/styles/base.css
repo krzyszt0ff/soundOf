@@ -2,8 +2,26 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
+  caret-color: var(--accent-green-glow);
 }
 
+/* SCROLLBAR */
+html {
+  scrollbar-color: var(--accent-green-core) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+/* SELECTION */
+::selection {
+  background-color: color-mix(in srgb, var(--accent-green-core) 45%, transparent);
+  color: var(--foreground);
+  text-shadow: none;
+}
+
+/* NOISE OVERLAY */
 html::after {
   content: "";
   position: fixed;
@@ -25,5 +43,5 @@ html::after {
 
 /* PINS */
 .pin-tint {
-  --pin-color: hsl(var(--pin-hue, 135) 55% 45%);
+  --pin-color: hsl(var(--pin-hue, 135) var(--pin-saturation) var(--pin-lightness));
 }

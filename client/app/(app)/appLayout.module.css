@@ -17,6 +17,7 @@
     grid-area: nav;
     position: sticky;
     bottom: 0;
+    z-index: var(--z-nav);
 }
 
 /* 768px = --breakpoint-m */

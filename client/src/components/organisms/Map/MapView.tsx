@@ -1,27 +1,42 @@
 "use client";
 
-import { useRef } from "react";
-import { useRouter } from "next/navigation";
-import { MapContainer, TileLayer } from "react-leaflet";
-import { LatLngTuple, Map as LeafletMap } from "leaflet";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams, type ReadonlyURLSearchParams } from "next/navigation";
+import { MapContainer } from "react-leaflet";
+import type { LatLngTuple, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { env } from "@/src/config/env";
-import { Button } from "../../atoms/Button/Button";
+import { Button } from "@/src/components/atoms/Button/Button";
+import { DEFAULT_CENTER } from "@/src/config/map";
+import { parseCoord } from "@/src/utils/coords";
+import { DarkTiles } from "./DarkTiles";
 import { PinsLayer } from "./PinsLayer";
 import styles from "./map.module.css";
 
-const START_POSITION: LatLngTuple = [53.1325, 23.1688];
+type MapFocus = {
+    pinId: string;
+    center: LatLngTuple;
+};
 
-const ATTRIBUTION =
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
-    '&copy; <a href="https://carto.com/attributions">CARTO</a>';
+function readFocus(params: ReadonlyURLSearchParams): MapFocus | null {
+    const pinId = params.get("pin");
+    const lat = parseCoord(params.get("lat"), 90);
+    const lng = parseCoord(params.get("lng"), 180);
+    if (!pinId || lat === null || lng === null) return null;
+    return { pinId, center: [lat, lng] };
+}
 
-export default function MapView(){
+export default function MapView() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const [focus] = useState(() => readFocus(searchParams));
     const mapRef = useRef<LeafletMap | null>(null);
 
+    useEffect(() => {
+        if (focus) window.history.replaceState(null, "", window.location.pathname);
+    }, [focus]);
+
     function handleDropPin() {
-        const center = mapRef.current?.getCenter();
+        const center = mapRef.current?.getCenter().wrap();
         const query = center
             ? `?lat=${center.lat.toFixed(5)}&lng=${center.lng.toFixed(5)}`
             : "";
@@ -32,17 +47,13 @@ export default function MapView(){
         <div className={styles.mapShell}>
             <MapContainer
                 ref={mapRef}
-                center={START_POSITION}
-                zoom={13}
+                center={focus?.center ?? DEFAULT_CENTER}
+                zoom={focus ? 16 : 13}
                 zoomControl={false}
                 className={styles.map}
             >
-                <TileLayer
-                    url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${env.NEXT_PUBLIC_CARTO_KEY}`}
-                    attribution={ATTRIBUTION}
-                    maxZoom={20}
-                />
-                <PinsLayer />
+                <DarkTiles />
+                <PinsLayer focusPinId={focus?.pinId ?? null} />
             </MapContainer>
 
             <div className={styles.mapActions}>

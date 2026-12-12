@@ -8,6 +8,10 @@ import { PinMarker } from "./PinMarker";
 
 const MIN_ZOOM_FOR_PINS = 10;
 
+type PinsLayerProps = {
+    focusPinId: string | null;
+};
+
 function toBounds(b: LatLngBounds): Bounds {
     return {
         minLat: Math.max(b.getSouth(), -90),
@@ -21,16 +25,19 @@ function paddedViewIfZoomedIn(map: LeafletMap): LatLngBounds | null {
     return map.getZoom() >= MIN_ZOOM_FOR_PINS ? map.getBounds().pad(0.5) : null;
 }
 
-export function PinsLayer() {
+export function PinsLayer({ focusPinId }: PinsLayerProps) {
     const map = useMap();
     const [query, setQuery] = useState<LatLngBounds | null>(() => paddedViewIfZoomedIn(map));
     const [pins, setPins] = useState<MapPinData[]>([]);
+    const [openPinId, setOpenPinId] = useState(focusPinId);
 
     useMapEvent("moveend", () => {
         if (map.getZoom() < MIN_ZOOM_FOR_PINS) return;
         if (query?.contains(map.getBounds())) return;
         setQuery(map.getBounds().pad(0.5));
     });
+
+    useMapEvent("popupclose", () => setOpenPinId(null));
 
     useEffect(() => {
         if (!query) return;
@@ -47,5 +54,7 @@ export function PinsLayer() {
         return () => controller.abort();
     }, [query]);
 
-    return pins.map((pin) => <PinMarker key={pin.id} pin={pin} />);
+    return pins.map((pin) => (
+        <PinMarker key={pin.id} pin={pin} autoOpen={pin.id === openPinId} />
+    ));
 }

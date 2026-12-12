@@ -1,0 +1,58 @@
+@layer components {
+  .slider {
+    --track-height: 0.75rem;
+    --thumb-width: 0.75rem;
+    --thumb-height: 2rem;
+    --hue-gradient: linear-gradient(to right in hsl,
+      hsl(0   var(--pin-saturation) var(--pin-lightness)),
+      hsl(60  var(--pin-saturation) var(--pin-lightness)),
+      hsl(120 var(--pin-saturation) var(--pin-lightness)),
+      hsl(180 var(--pin-saturation) var(--pin-lightness)),
+      hsl(240 var(--pin-saturation) var(--pin-lightness)),
+      hsl(300 var(--pin-saturation) var(--pin-lightness)),
+      hsl(360 var(--pin-saturation) var(--pin-lightness)));
+
+    appearance: none;
+    width: 100%;
+    height: var(--thumb-height);
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .slider:focus-visible {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: 4px;
+  }
+
+  /* Chrome, Safari, Edge */
+  .slider::-webkit-slider-runnable-track {
+    height: var(--track-height);
+    background: var(--hue-gradient);
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--thumb-width);
+    height: var(--thumb-height);
+    margin-top: calc((var(--track-height) - var(--thumb-height)) / 2);
+    background: var(--pin-color);
+    border: 2px solid var(--foreground);
+  }
+
+  /* Firefox */
+  .slider::-moz-range-track {
+    height: var(--track-height);
+    background: var(--hue-gradient);
+  }
+
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb-width);
+    height: var(--thumb-height);
+    background: var(--pin-color);
+    border: 2px solid var(--foreground);
+    border-radius: 0;
+  }
+}

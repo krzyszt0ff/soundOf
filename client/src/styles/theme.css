@@ -41,10 +41,19 @@
   /* LAYERS */
   --z-decor: -2; /* stuff under the noise layer, eg. image glow */
   --z-noise: -1; /* noise overlay */
+  --z-dropdown: 5; /* as the name suggests, for dropdown menus */
+  --z-nav: 10; /* app navigation, above page contents */
 
     /* NOISE */
   --noise-image: url('/noise.jpg');
   --noise-opacity: 0.2;
+
+  /* PINS */
+  --pin-saturation: 55%;
+  --pin-lightness: 45%;
+
+  /* BIGGER FIELDS; SONG SEARCH/ SELECTED SONG */
+  --control-height-lg: 3.5rem;
 }
 
 @theme inline {

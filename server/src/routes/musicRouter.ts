@@ -1,5 +1,5 @@
 import express from "express";
-import { getTrackPreview, searchTracks } from "../controllers/musicController.js";
+import { getTrackPreview, searchTracks, getRecentTracks } from "../controllers/musicController.js";
 
 const router = express.Router();
 
@@ -12,5 +12,9 @@ router.get("/search/tracks", searchTracks);
 // INPUT (params): deezerId
 // OUTPUT: success: true, preview OR success: false, error
 router.get("/tracks/:deezerId/preview", getTrackPreview);
+
+// last songs pinned by a logged in user (from database, no Deezer API)
+// OUTPUT: success: true, tracks OR success: false, error
+router.get("/tracks/recent", getRecentTracks);
 
 export default router;

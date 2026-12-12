@@ -10,6 +10,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit'; 
 import { errorHandler } from './middleware/errorHandler.js';
 import { UPLOADS_DIR } from './services/storage/index.js';
+import { requireAuth } from "./middleware/requireAuth.js";
 
 const app = express();
 app.use(express.json());
@@ -30,7 +31,7 @@ app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '1y', immutable: true 
 
 app.use("/api/account", accountRouter);
 app.use("/api/profile", profileRouter);  
-app.use("/api/music", musicLimiter, musicRouter);
+app.use("/api/music", musicLimiter, requireAuth, musicRouter);
 app.use("/api/pins", pinRouter);
 
 app.use(errorHandler);

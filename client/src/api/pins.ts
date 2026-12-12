@@ -62,3 +62,50 @@ export async function fetchPinsInBounds(bounds: Bounds, signal?: AbortSignal): P
         hue: p.hue,
     }));
 }
+
+export type PinVisibility = "public" | "friends" | "private";
+
+export type CreatePinData = {
+    deezerTrackId: number;
+    lat: number;
+    lon: number;
+    description: string;
+    visibility: PinVisibility;
+    hue: number;
+};
+
+export type CreatePinResult =
+    | { ok: true; pinId: string }
+    | { ok: false; error: string };
+
+type CreatePinResponse =
+    | { success: true; pin: { id: string } }
+    | { success: false; error: unknown };
+
+export async function createPin(data: CreatePinData): Promise<CreatePinResult> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                deezer_track_id: data.deezerTrackId,
+                lat: data.lat,
+                lon: data.lon,
+                description: data.description,
+                visibility: data.visibility,
+                hue: data.hue,
+            }),
+        });
+
+        const json: CreatePinResponse = await res.json();
+        if (json.success) return { ok: true, pinId: json.pin.id };
+
+        return {
+            ok: false,
+            error: typeof json.error === "string" ? json.error : "Some fields are invalid",
+        };
+    } catch {
+        return { ok: false, error: "Couldn't reach the server. Check your connection." };
+    }
+}
