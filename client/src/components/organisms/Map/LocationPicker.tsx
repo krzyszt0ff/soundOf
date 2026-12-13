@@ -1,12 +1,16 @@
 "use client";
 
-import { MapContainer, useMap, useMapEvent } from "react-leaflet";
+import { useEffect, useState } from "react";
+import { MapContainer, useMap } from "react-leaflet";
 import type { LatLngTuple } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import clsx from "clsx";
 import { MapPin } from "@/src/components/atoms/Icon/icons";
 import { PIN_SIZE } from "@/src/config/map";
+import { useGeolocation } from "@/src/hooks/useGeolocation";
 import { DarkTiles } from "./DarkTiles";
+import { LocateButton } from "./LocateButton";
+import { UserLocationLayer } from "./UserLocationLayer";
 import styles from "./map.module.css";
 
 type LocationPickerProps = {
@@ -16,10 +20,16 @@ type LocationPickerProps = {
 };
 
 export default function LocationPicker({ initialCenter, hue, onCenterChange }: LocationPickerProps) {
+    const geo = useGeolocation();
+    const [following, setFollowing] = useState(true);
+    const [startCenter] = useState<LatLngTuple>(() =>
+        geo.status === "ready" ? [geo.position.lat, geo.position.lng] : initialCenter,
+    );
+
     return (
         <div className={styles.picker}>
             <MapContainer
-                center={initialCenter}
+                center={startCenter}
                 zoom={16}
                 zoomControl={false}
                 scrollWheelZoom="center"
@@ -28,6 +38,7 @@ export default function LocationPicker({ initialCenter, hue, onCenterChange }: L
                 className={styles.map}
             >
                 <DarkTiles />
+                <UserLocationLayer geo={geo} follow={following} onDetach={() => setFollowing(false)} />
                 <CenterTracker onCenterChange={onCenterChange} />
             </MapContainer>
 
@@ -36,16 +47,27 @@ export default function LocationPicker({ initialCenter, hue, onCenterChange }: L
                     <MapPin size={PIN_SIZE} />
                 </span>
             </div>
+
+            <LocateButton geo={geo} following={following} onFollow={() => setFollowing(true)} />
         </div>
     );
 }
 
 function CenterTracker({ onCenterChange }: Pick<LocationPickerProps, "onCenterChange">) {
     const map = useMap();
-    
-    useMapEvent("moveend", () => {
-        const { lat, lng } = map.getCenter().wrap();
-        onCenterChange([lat, lng]);
-    });
+
+    useEffect(() => {
+        function report() {
+            const { lat, lng } = map.getCenter().wrap();
+            onCenterChange([lat, lng]);
+        }
+
+        report();                  
+        map.on("moveend", report); 
+        return () => {
+            map.off("moveend", report);
+        };
+    }, [map, onCenterChange]);
+
     return null;
 }

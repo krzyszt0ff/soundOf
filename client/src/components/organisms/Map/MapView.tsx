@@ -6,15 +6,23 @@ import { MapContainer } from "react-leaflet";
 import type { LatLngTuple, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Button } from "@/src/components/atoms/Button/Button";
-import { DEFAULT_CENTER } from "@/src/config/map";
+import { DEFAULT_CENTER, USER_ZOOM } from "@/src/config/map";
+import { useGeolocation, type GeoState } from "@/src/hooks/useGeolocation";
 import { parseCoord } from "@/src/utils/coords";
 import { DarkTiles } from "./DarkTiles";
+import { LocateButton } from "./LocateButton";
 import { PinsLayer } from "./PinsLayer";
+import { UserLocationLayer } from "./UserLocationLayer";
 import styles from "./map.module.css";
 
 type MapFocus = {
     pinId: string;
     center: LatLngTuple;
+};
+
+type Viewport = {
+    center: LatLngTuple;
+    zoom: number;
 };
 
 function readFocus(params: ReadonlyURLSearchParams): MapFocus | null {
@@ -25,10 +33,20 @@ function readFocus(params: ReadonlyURLSearchParams): MapFocus | null {
     return { pinId, center: [lat, lng] };
 }
 
+function initialViewport(focus: MapFocus | null, geo: GeoState): Viewport {
+    if (focus) return { center: focus.center, zoom: 16 };
+    if (geo.status === "ready") return { center: [geo.position.lat, geo.position.lng], zoom: USER_ZOOM };
+    return { center: DEFAULT_CENTER, zoom: 13 };
+}
+
 export default function MapView() {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const geo = useGeolocation();
+
     const [focus] = useState(() => readFocus(searchParams));
+    const [viewport] = useState(() => initialViewport(focus, geo));
+    const [following, setFollowing] = useState(!focus);
     const mapRef = useRef<LeafletMap | null>(null);
 
     useEffect(() => {
@@ -47,14 +65,17 @@ export default function MapView() {
         <div className={styles.mapShell}>
             <MapContainer
                 ref={mapRef}
-                center={focus?.center ?? DEFAULT_CENTER}
-                zoom={focus ? 16 : 13}
+                center={viewport.center}
+                zoom={viewport.zoom}
                 zoomControl={false}
                 className={styles.map}
             >
                 <DarkTiles />
                 <PinsLayer focusPinId={focus?.pinId ?? null} />
+                <UserLocationLayer geo={geo} follow={following} onDetach={() => setFollowing(false)} />
             </MapContainer>
+
+            <LocateButton geo={geo} following={following} onFollow={() => setFollowing(true)} />
 
             <div className={styles.mapActions}>
                 <Button size="lg" onClick={handleDropPin}>drop a pin</Button>

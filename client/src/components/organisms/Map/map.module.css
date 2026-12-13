@@ -123,3 +123,53 @@
     z-index: 1100;
     pointer-events: none;
 }
+
+/* USER LOCATION */
+.userLocation {
+    border-radius: 50%;
+    background: var(--foreground);
+    border: 3px solid var(--accent-green-core);
+    box-shadow: 0 0 0 1px var(--background);
+}
+
+.userLocation::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-green-core);
+    animation: user-pulse 2s ease-out infinite;
+}
+
+@keyframes user-pulse {
+    from { scale: 1; opacity: 0.8; }
+    to   { scale: 3; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .userLocation::after {
+        display: none;
+    }
+}
+
+.userAccuracy {
+    fill: var(--accent-green-core);
+    fill-opacity: 0.1;
+    stroke: var(--accent-green-core);
+    stroke-opacity: 0.4;
+    stroke-width: 1;
+}
+
+.locateButton[aria-pressed="true"] {
+    color: var(--accent-green-core);
+}
+
+.locateButton {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1100;
+    background: var(--background);
+    border: var(--surface-border);
+    box-shadow: var(--surface-shadow);
+}

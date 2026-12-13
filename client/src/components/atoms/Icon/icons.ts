@@ -15,4 +15,6 @@ export {
     SquareArrowRightExit,
     X,
     Lock,
+    LocateFixed,
+    LocateOff,
  } from "lucide-react";
