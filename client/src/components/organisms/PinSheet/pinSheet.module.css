@@ -223,6 +223,18 @@ button.stat {
     display: block;
 }
 
+.commentToolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sortLabel {
+    font-size: 0.75rem;
+    color: var(--foreground-muted);
+}
+
 /* Info */
 .info {
     flex: 1;

@@ -1,0 +1,35 @@
+@layer components {
+  .wrapper {
+    display: inline-grid;
+    align-items: center;
+  }
+
+  .select,
+  .icon {
+    grid-area: 1 / 1;
+  }
+
+  .select {
+    appearance: none;
+    padding: 0.25rem 1.75rem 0.25rem 0.5rem;
+    background: var(--surface-bg);
+    border: 1px solid var(--accent-green-core);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.75rem;
+    color-scheme: dark;
+    cursor: pointer;
+  }
+
+  .select:focus-visible {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: 2px;
+  }
+
+  .icon {
+    justify-self: end;
+    margin-right: 0.5rem;
+    color: var(--accent-green-core);
+    pointer-events: none;
+  }
+}

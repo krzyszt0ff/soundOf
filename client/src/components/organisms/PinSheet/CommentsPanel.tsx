@@ -5,6 +5,7 @@ import type { PinComment } from "@/src/api/comments";
 import { Avatar } from "@/src/components/atoms/Avatar/Avatar";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
 import { Input } from "@/src/components/atoms/Input/Input";
+import { Select } from "@/src/components/atoms/Select/Select";
 import { SendHorizontal, Trash2 } from "@/src/components/atoms/Icon/icons";
 import type { CommentsStatus } from "@/src/hooks/usePinComments";
 import { formatDate } from "@/src/utils/format";
@@ -12,6 +13,18 @@ import { profileHref } from "@/src/utils/routes";
 import styles from "./pinSheet.module.css";
 
 const COMMENT_MAX = 500;
+
+const SORT_ORDERS = ["oldest", "newest"] as const;
+type SortOrder = (typeof SORT_ORDERS)[number];
+
+const SORT_LABELS: Record<SortOrder, string> = {
+    oldest: "oldest first",
+    newest: "newest first",
+};
+
+function isSortOrder(value: string): value is SortOrder {
+    return Object.hasOwn(SORT_LABELS, value);
+}
 
 type CommentsPanelProps = {
     status: CommentsStatus;
@@ -23,19 +36,25 @@ type CommentsPanelProps = {
 export function CommentsPanel({ status, comments, onAdd, onRemove }: CommentsPanelProps) {
     const [text, setText] = useState("");
     const [error, setError] = useState<string | null>(null);
+    const [order, setOrder] = useState<SortOrder>("oldest");
     const [isPending, startTransition] = useTransition();
 
     const inputId = useId();
+    const sortId = useId();
     const listRef = useRef<HTMLUListElement>(null);
     const revealNextRef = useRef(false);
 
     const lastId = comments.at(-1)?.id;
+    const visibleComments = order === "oldest" ? comments : comments.toReversed();
 
     useEffect(() => {
         if (!revealNextRef.current) return;
         revealNextRef.current = false;
-        listRef.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }, [lastId]);
+
+        const list = listRef.current;
+        const target = order === "newest" ? list?.firstElementChild : list?.lastElementChild;
+        target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, [lastId, order]);
 
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -78,6 +97,23 @@ export function CommentsPanel({ status, comments, onAdd, onRemove }: CommentsPan
             </form>
             {error && <p role="alert" className={styles.commentError}>{error}</p>}
 
+            {comments.length > 1 && (
+                <div className={styles.commentToolbar}>
+                    <label htmlFor={sortId} className={styles.sortLabel}>sort</label>
+                    <Select
+                        id={sortId}
+                        value={order}
+                        onChange={(e) => {
+                            if (isSortOrder(e.target.value)) setOrder(e.target.value);
+                        }}
+                    >
+                        {SORT_ORDERS.map((o) => (
+                            <option key={o} value={o}>{SORT_LABELS[o]}</option>
+                        ))}
+                    </Select>
+                </div>
+            )}
+
             {status === "loading" && comments.length === 0 && (
                 <p className={styles.commentsMessage}>Loading comments…</p>
             )}
@@ -86,9 +122,9 @@ export function CommentsPanel({ status, comments, onAdd, onRemove }: CommentsPan
                 <p className={styles.commentsMessage}>No comments yet. Be the first!</p>
             )}
 
-            {comments.length > 0 && (
+            {visibleComments.length > 0 && (
                 <ul ref={listRef} className={styles.commentList}>
-                    {comments.map((comment) => (
+                    {visibleComments.map((comment) => (
                         <CommentItem key={comment.id} comment={comment} onRemove={onRemove} />
                     ))}
                 </ul>
