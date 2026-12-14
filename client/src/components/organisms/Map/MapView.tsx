@@ -6,6 +6,7 @@ import { MapContainer } from "react-leaflet";
 import type { LatLngTuple, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Button } from "@/src/components/atoms/Button/Button";
+import { PinSheet } from "@/src/components/organisms/PinSheet/PinSheet";
 import { DEFAULT_CENTER, USER_ZOOM } from "@/src/config/map";
 import { useGeolocation, type GeoState } from "@/src/hooks/useGeolocation";
 import { parseCoord } from "@/src/utils/coords";
@@ -26,7 +27,7 @@ type Viewport = {
 };
 
 function readFocus(params: ReadonlyURLSearchParams): MapFocus | null {
-    const pinId = params.get("pin");
+    const pinId = params.get("focus");
     const lat = parseCoord(params.get("lat"), 90);
     const lng = parseCoord(params.get("lng"), 180);
     if (!pinId || lat === null || lng === null) return null;
@@ -48,10 +49,34 @@ export default function MapView() {
     const [viewport] = useState(() => initialViewport(focus, geo));
     const [following, setFollowing] = useState(!focus);
     const mapRef = useRef<LeafletMap | null>(null);
+    const sheetPushedRef = useRef(false);
+
+    const sheetPinId = searchParams.get("pin");
+    const [shownPinId, setShownPinId] = useState(sheetPinId);
+
+    if (sheetPinId !== null && sheetPinId !== shownPinId) {
+        setShownPinId(sheetPinId);
+    }
+
+    const sheetClosing = shownPinId !== null && sheetPinId === null;
 
     useEffect(() => {
         if (focus) window.history.replaceState(null, "", window.location.pathname);
     }, [focus]);
+
+    function openPinSheet(pinId: string) {
+        sheetPushedRef.current = true;
+        window.history.pushState(null, "", `?pin=${encodeURIComponent(pinId)}`);
+    }
+
+    function closePinSheet() {
+        if (sheetPushedRef.current) {
+            sheetPushedRef.current = false;
+            window.history.back();
+        } else {
+            window.history.replaceState(null, "", window.location.pathname);
+        }
+    }
 
     function handleDropPin() {
         const center = mapRef.current?.getCenter().wrap();
@@ -71,7 +96,7 @@ export default function MapView() {
                 className={styles.map}
             >
                 <DarkTiles />
-                <PinsLayer focusPinId={focus?.pinId ?? null} />
+                <PinsLayer focusPinId={focus?.pinId ?? null} onExpandPin={openPinSheet} />
                 <UserLocationLayer geo={geo} follow={following} onDetach={() => setFollowing(false)} />
             </MapContainer>
 
@@ -80,6 +105,16 @@ export default function MapView() {
             <div className={styles.mapActions}>
                 <Button size="lg" onClick={handleDropPin}>drop a pin</Button>
             </div>
+
+            {shownPinId && (
+                <PinSheet
+                    key={shownPinId}
+                    pinId={shownPinId}
+                    closing={sheetClosing}
+                    onClose={closePinSheet}
+                    onExited={() => setShownPinId(null)}
+                />
+            )}
         </div>
     );
 }

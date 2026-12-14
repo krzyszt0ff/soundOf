@@ -32,9 +32,10 @@ function getPinIcon(hue: number): DivIcon {
 type PinMarkerProps = {
     pin: MapPinData;
     autoOpen?: boolean;
+    onExpand: () => void;
 };
 
-export function PinMarker({ pin, autoOpen = false }: PinMarkerProps) {
+export function PinMarker({ pin, autoOpen = false, onExpand }: PinMarkerProps) {
     const markerRef = useRef<LeafletMarker>(null);
 
     useEffect(() => {
@@ -48,7 +49,7 @@ export function PinMarker({ pin, autoOpen = false }: PinMarkerProps) {
             icon={getPinIcon(pin.hue)}
             title={`${pin.trackName} — ${pin.artists.join(", ")}`}
         >
-            <PinPopup pin={pin} />
+            <PinPopup pin={pin} onExpand={onExpand} />
         </Marker>
     );
 }

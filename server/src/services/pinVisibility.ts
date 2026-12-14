@@ -1,4 +1,5 @@
 import { Prisma } from "../generated/prisma/client.js";
+import { prisma } from "../lib/prisma.js";
 
 export function visiblePinsSql(viewerId: string): Prisma.Sql {
     return Prisma.sql`(
@@ -32,4 +33,12 @@ export function visiblePinsWhere(viewerId: string): Prisma.PinWhereInput {
             },
         ],
     };
+}
+
+export async function canViewPin(pinId: string, viewerId: string): Promise<boolean> {
+    const pin = await prisma.pin.findFirst({
+        where: { AND: [{ id: pinId }, visiblePinsWhere(viewerId)] },
+        select: { id: true },
+    });
+    return pin !== null;
 }

@@ -1,6 +1,6 @@
 import express from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, getPinsInBounds, likePin, unlikePin, viewPinComments } from "../controllers/pinController.js";
+import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, getPinsInBounds, likePin, unlikePin, viewPinComments, getPin } from "../controllers/pinController.js";
 
 const router = express.Router();
 
@@ -48,5 +48,10 @@ router.delete("/:id", requireAuth, deletePin);
 // INPUT (query): minLat, minLon, maxLat, maxLon, limit (optional)
 // OUTPUT: success: true, pins (newest first) OR success: false, error
 router.get("/in-bounds", requireAuth, getPinsInBounds);
+
+// szczegóły jednego pina (z uwzględnieniem widoczności)
+// INPUT (params): id
+// OUTPUT: success: true, pin (+ liked_by_me) OR success: false, error
+router.get("/:id", requireAuth, getPin);
 
 export default router;

@@ -1,4 +1,5 @@
 import { env } from "@/src/config/env";
+import { storageUrl } from "./urls";
 
 export type MapPinData = {
     id: string;
@@ -107,5 +108,108 @@ export async function createPin(data: CreatePinData): Promise<CreatePinResult> {
         };
     } catch {
         return { ok: false, error: "Couldn't reach the server. Check your connection." };
+    }
+}
+
+export type PinDetails = {
+    id: string;
+    lat: number;
+    lon: number;
+    hue: number;
+    description: string;
+    publishedAt: string;
+    visibility: PinVisibility;
+    author: { username: string; displayName: string | null; avatarUrl: string | null };
+    track: {
+        title: string;
+        deezerId: number | null;
+        artists: string[];
+        album: string;
+        coverUrl: string | null;
+    };
+    likeCount: number;
+    commentCount: number;
+    likedByMe: boolean;
+};
+
+type ServerPinDetails = {
+    id: string;
+    lat: number;
+    lon: number;
+    hue: number;
+    description: string;
+    publish_date: string;
+    visibility: PinVisibility;
+    user: { display_name: string | null; avatar_key: string | null; user: { username: string } };
+    track: {
+        name: string;
+        deezer_id: string | null;
+        album: { name: string; cover_url: string | null };
+        artists: { artist: { name: string } }[];
+    };
+    _count: { likes: number; comments: number };
+    liked_by_me: boolean;
+};
+
+type PinDetailsResponse =
+    | { success: true; pin: ServerPinDetails }
+    | { success: false; error: unknown };
+
+export class PinNotFoundError extends Error {
+    constructor() {
+        super("Pin not found");
+        this.name = "PinNotFoundError";
+    }
+}
+
+function toPinDetails(p: ServerPinDetails): PinDetails {
+    return {
+        id: p.id,
+        lat: p.lat,
+        lon: p.lon,
+        hue: p.hue,
+        description: p.description,
+        publishedAt: p.publish_date,
+        visibility: p.visibility,
+        author: {
+            username: p.user.user.username,
+            displayName: p.user.display_name,
+            avatarUrl: storageUrl(p.user.avatar_key),
+        },
+        track: {
+            title: p.track.name,
+            deezerId: p.track.deezer_id ? Number(p.track.deezer_id) : null,
+            artists: p.track.artists.map((a) => a.artist.name),
+            album: p.track.album.name,
+            coverUrl: p.track.album.cover_url,
+        },
+        likeCount: p._count.likes,
+        commentCount: p._count.comments,
+        likedByMe: p.liked_by_me,
+    };
+}
+
+export async function fetchPinDetails(id: string, signal?: AbortSignal): Promise<PinDetails> {
+    const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/${encodeURIComponent(id)}`, {
+        signal,
+        credentials: "include",
+    });
+
+    if (res.status === 404 || res.status === 400) throw new PinNotFoundError();
+
+    const json: PinDetailsResponse = await res.json();
+    if (!json.success) throw new Error("Couldn't load pin");
+    return toPinDetails(json.pin);
+}
+
+export async function setPinLiked(id: string, liked: boolean): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/${encodeURIComponent(id)}/like`, {
+            method: liked ? "POST" : "DELETE",
+            credentials: "include",
+        });
+        return res.ok;
+    } catch {
+        return false;
     }
 }

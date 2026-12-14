@@ -1,5 +1,5 @@
 import express from "express";
-import { getTrackPreview, searchTracks, getRecentTracks } from "../controllers/musicController.js";
+import { getTrackPreview, streamTrackPreview, searchTracks, getRecentTracks } from "../controllers/musicController.js";
 
 const router = express.Router();
 
@@ -12,6 +12,11 @@ router.get("/search/tracks", searchTracks);
 // INPUT (params): deezerId
 // OUTPUT: success: true, preview OR success: false, error
 router.get("/tracks/:deezerId/preview", getTrackPreview);
+
+// redirecting to fresh mp3 file with preview (for <audio src>)
+// INPUT (params): deezerId
+// OUTPUT: 302 → plik MP3 OR success: false, error
+router.get("/tracks/:deezerId/preview/audio", streamTrackPreview);
 
 // last songs pinned by a logged in user (from database, no Deezer API)
 // OUTPUT: success: true, tracks OR success: false, error

@@ -126,3 +126,26 @@ export async function getRecentTracks(req: Request, res: Response) {
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }
+
+export async function streamTrackPreview(req: Request, res: Response) {
+    const result = deezerTrackIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(result.error) });
+    }
+
+    try {
+        const track = await deezer.getTrack(result.data.deezerId);
+        if (!track.preview) {
+            return res.status(404).json({ success: false, error: "No preview available for this track" });
+        }
+
+        res.set("Cache-Control", "no-store");
+        return res.redirect(302, track.preview);
+    } catch (err) {
+        if (err instanceof deezer.DeezerError && err.code === 800) {
+            return res.status(404).json({ success: false, error: "Track not found" });
+        }
+        console.error("Deezer preview stream error:", err);
+        return res.status(502).json({ success: false, error: "Music provider unavailable" });
+    }
+}

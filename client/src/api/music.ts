@@ -60,3 +60,7 @@ export async function fetchRecentTracks(signal?: AbortSignal): Promise<TrackResu
     if (!json.success) throw new Error("Couldn't load recent tracks");
     return json.tracks.map(toTrackResult);
 }
+
+export function previewAudioUrl(deezerId: number): string {
+    return `${env.NEXT_PUBLIC_SERVER_URL}/api/music/tracks/${deezerId}/preview/audio`;
+}

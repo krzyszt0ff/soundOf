@@ -42,4 +42,6 @@ model PinComment {
 
     pin Pin @relation(fields: [pin_id], references: [id], onDelete: Cascade)
     user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+    @@index([pin_id, publish_date])
 }

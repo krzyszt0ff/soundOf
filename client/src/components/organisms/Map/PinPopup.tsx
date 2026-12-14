@@ -2,29 +2,30 @@
 
 import { Popup } from "react-leaflet";
 import type { MapPinData } from "@/src/api/pins";
+import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
+import { Maximize2 } from "@/src/components/atoms/Icon/icons";
+import { formatDate } from "@/src/utils/format";
 import styles from "./map.module.css";
 
 type PinPopupProps = {
     pin: MapPinData;
+    onExpand: () => void;
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-});
-
-export function PinPopup({ pin }: PinPopupProps) {
+export function PinPopup({ pin, onExpand }: PinPopupProps) {
     return (
         <Popup
-            className={`${styles.pinPopup} pin-tint`}
+            className={styles.pinPopup}
             closeButton={false}
             minWidth={160}
-            eventHandlers={{
-                add: (e) => e.target.getElement()?.style.setProperty("--pin-hue", String(pin.hue)),
-            }}
         >
             <div className={styles.popupContent}>
+                <IconButton
+                    label="Show details"
+                    icon={<Maximize2 size={16} />}
+                    onClick={onExpand}
+                    className={styles.popupExpand}
+                />
                 {pin.coverUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={pin.coverUrl} alt="" width={64} height={64} className={styles.popupCover} />
@@ -32,7 +33,7 @@ export function PinPopup({ pin }: PinPopupProps) {
                 <p className={styles.popupTitle}>{pin.trackName}</p>
                 <p className={`${styles.popupMeta} ${styles.popupAuthor}`}>@{pin.author.username}</p>
                 <time dateTime={pin.publishedAt} className={styles.popupMeta}>
-                    {dateFormatter.format(new Date(pin.publishedAt))}
+                    {formatDate(pin.publishedAt)}
                 </time>
             </div>
         </Popup>

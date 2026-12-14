@@ -17,4 +17,13 @@ export {
     Lock,
     LocateFixed,
     LocateOff,
+    Maximize2,
+    MessageSquare,
+    Star,
+    SendHorizontal,
+    Trash2,
+    Play,
+    Pause,
+    LoaderCircle,
+    CircleAlert,
  } from "lucide-react";
