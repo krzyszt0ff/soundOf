@@ -1,0 +1,79 @@
+@layer components {
+  .card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border: var(--surface-border);
+    background: var(--surface-bg);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 150ms;
+  }
+
+  .card:hover {
+    background: color-mix(in srgb, var(--accent-green-core) 10%, var(--background));
+  }
+
+  .card:focus-visible {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: 2px;
+  }
+
+  .cover {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    border: var(--surface-border);
+    color: var(--accent-green-core);
+  }
+
+  .body {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .title,
+  .artists {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .title {
+    color: var(--foreground);
+  }
+
+  .artists {
+    font-size: 0.75rem;
+    color: var(--accent-green-core);
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--foreground-muted);
+  }
+
+  .counts {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .counts > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .chevron {
+    align-self: start;
+    color: var(--accent-green-core);
+  }
+}

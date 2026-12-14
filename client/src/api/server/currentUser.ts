@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { env } from "@/src/config/env";
 import type { CurrentUser } from "@/src/types/user";
 import { storageUrl } from "../urls";
+import { serverFetch } from "./serverFetch";
 
 
 type ProfileResponse = {
@@ -17,14 +18,9 @@ type ProfileResponse = {
 };
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-    const token = (await cookies()).get("token")?.value;
-    if (!token) return null;
 
     try {
-        const res = await fetch (`${env.NEXT_PUBLIC_SERVER_URL}/api/profile/me`, {
-            headers: { Cookie: `token =${token}` },
-            cache: "no-store",
-        });
+        const res = await serverFetch("/api/profile/me");
         if (!res.ok) return null;
 
         const { profile } = (await res.json()) as ProfileResponse;

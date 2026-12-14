@@ -7,3 +7,12 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 export function formatDate(iso: string): string {
     return dateFormatter.format(new Date(iso));
 }
+
+const countFormatter = new Intl.NumberFormat("en", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+});
+
+export function formatCount(n: number): string {
+    return countFormatter.format(n);
+}

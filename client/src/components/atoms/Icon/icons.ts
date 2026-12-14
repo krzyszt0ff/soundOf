@@ -26,4 +26,6 @@ export {
     Pause,
     LoaderCircle,
     CircleAlert,
+    Check,
+    ChevronRight,
  } from "lucide-react";
