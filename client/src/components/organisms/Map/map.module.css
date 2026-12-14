@@ -1,0 +1,185 @@
+.map:global(.leaflet-container) {
+    height: 100%;
+    width: 100%;
+    background: var(--background);
+    font-family: inherit;
+}
+
+.placeholder {
+    height: 100%;
+    background: var(--background);
+}
+
+.map:global(.leaflet-container) :global(.leaflet-control-attribution) {
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    color: var(--neutral-500);
+    font-size: 0.625rem;
+}
+
+.map:global(.leaflet-container) :global(.leaflet-control-attribution a) {
+    color: var(--neutral-400);
+}
+
+.mapShell {
+    position: relative;
+    height: 100%;
+    overflow: clip;
+}
+
+.mapActions {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 1100;
+}
+
+.pin {
+    color: var(--pin-color);
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
+}
+
+.pin > span {
+    display: block;
+    color: var(--pin-color);
+}
+
+.pin svg {
+    display: block;
+    fill: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.pinPopup {
+    filter: drop-shadow(5px 5px 0 color-mix(in srgb, var(--foreground) 50%, transparent));
+}
+
+.pinPopup :global(.leaflet-popup-content-wrapper) {
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--foreground);
+    border-radius: var(--radius-md);
+}
+
+.pinPopup :global(.leaflet-popup-content) {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.pinPopup :global(.leaflet-popup-tip) {
+    background: var(--background);
+    border: 1px solid var(--foreground);
+    box-shadow: none;
+}
+
+.popupContent {
+    display: grid;
+    position: relative;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    text-align: center;
+}
+
+.pinPopup .popupContent p {
+    margin: 0;
+}
+
+.popupCover {
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    margin-bottom: 0.5rem;
+}
+
+.popupTitle {
+    font-size: 1.125rem;
+    color: var(--foreground);
+}
+
+.popupMeta {
+    font-size: 0.75rem;
+    color: var(--foreground-muted);
+}
+
+.popupAuthor {
+    color: var(--foreground);
+}
+
+/* LOCATION PICKER */
+.picker {
+    position: relative;
+    aspect-ratio: var(--picker-ratio, 4 / 3);
+    isolation: isolate;
+    border: var(--surface-border);
+    box-shadow: var(--surface-shadow);
+    background: var(--background);
+}
+
+.centerPin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -100%;
+    z-index: 1100;
+    pointer-events: none;
+}
+
+/* USER LOCATION */
+.userLocation {
+    border-radius: 50%;
+    background: var(--foreground);
+    border: 3px solid var(--accent-green-core);
+    box-shadow: 0 0 0 1px var(--background);
+}
+
+.userLocation::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-green-core);
+    animation: user-pulse 2s ease-out infinite;
+}
+
+@keyframes user-pulse {
+    from { scale: 1; opacity: 0.8; }
+    to   { scale: 3; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .userLocation::after {
+        display: none;
+    }
+}
+
+.userAccuracy {
+    fill: var(--accent-green-core);
+    fill-opacity: 0.1;
+    stroke: var(--accent-green-core);
+    stroke-opacity: 0.4;
+    stroke-width: 1;
+}
+
+.locateButton[aria-pressed="true"] {
+    color: var(--accent-green-core);
+}
+
+.locateButton {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1100;
+    background: var(--background);
+    border: var(--surface-border);
+    box-shadow: var(--surface-shadow);
+}
+
+.popupExpand {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 2rem;
+    height: 2rem;
+}

@@ -1,10 +1,13 @@
 import * as z from 'zod';
+import { PinVisibility } from "../generated/prisma/enums.js";
 
 export const createPinSchema = z.object({
     deezer_track_id: z.coerce.number().int().positive(),
     lat: z.number().min(-90).max(90),
     lon: z.number().min(-180).max(180),
     description: z.string().trim().max(500).default(""),
+    visibility: z.enum(PinVisibility).default("public"),
+    hue: z.number().int().min(0).max(359).default(135),
 });
 
 export type CreatePinInput = z.infer<typeof createPinSchema>;
@@ -29,3 +32,14 @@ export const commentParamsSchema = pinIdSchema.extend({
 export const pinCommentSchema = z.object({
     comment: z.string().trim().min(1).max(500),
 })
+
+export const boundsPinSchema = z.object({
+    minLat: z.coerce.number().min(-90).max(90),
+    minLon: z.coerce.number().min(-180).max(180),
+    maxLat: z.coerce.number().min(-90).max(90),
+    maxLon: z.coerce.number().min(-180).max(180),
+    limit: z.coerce.number().int().min(1).max(300).default(200),
+}).refine(
+    (b) => b.minLat <= b.maxLat && b.minLon <= b.maxLon,
+    { message: "Invalid bounds" },
+);

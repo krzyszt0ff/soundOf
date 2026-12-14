@@ -1,0 +1,208 @@
+import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import clsx from "clsx";
+import type { PinDetails } from "@/src/api/pins";
+import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
+import { ChevronDown, MessageSquare, CircleAlert, LoaderCircle, Pause, Play } from "@/src/components/atoms/Icon/icons";
+import { usePinComments } from "@/src/hooks/usePinComments";
+import { usePinDetails } from "@/src/hooks/usePinDetails";
+import { formatDate } from "@/src/utils/format";
+import { profileHref } from "@/src/utils/routes";
+import { CommentsPanel } from "./CommentsPanel";
+import { LikeButton } from "./LikeButton";
+import { useAudioPreview, type PreviewStatus } from "@/src/hooks/useAudioPreview";
+import styles from "./pinSheet.module.css";
+
+type PinSheetProps = {
+    pinId: string;
+    closing: boolean;
+    onClose: () => void;
+    onExited: () => void;
+};
+
+export function PinSheet({ pinId, closing, onClose, onExited }: PinSheetProps) {
+    const state = usePinDetails(pinId);
+    const titleId = useId();
+    const closeRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        const previous = document.activeElement as HTMLElement | null;
+        closeRef.current?.focus({ preventScroll: true });
+        return () => previous?.focus({ preventScroll: true });
+    }, []);
+
+    useEffect(() => {
+        if (closing) return;
+        function handleKeyDown(e: KeyboardEvent) {
+            if (e.key === "Escape") onClose();
+        }
+        document.addEventListener("keydown", handleKeyDown);
+        return () => document.removeEventListener("keydown", handleKeyDown);
+    }, [closing, onClose]);
+
+    const ready = state.status === "ready";
+
+    return (
+        <section
+            className={styles.sheet}
+            data-closing={closing || undefined}
+            inert={closing}
+            onTransitionEnd={(e) => {
+                if (closing && e.target === e.currentTarget && e.propertyName === "translate") {
+                    onExited();
+                }
+            }}
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby={ready ? titleId : undefined}
+            aria-label={ready ? undefined : "Pin details"}
+        >
+            <div className={styles.scroller}>
+                <IconButton
+                    ref={closeRef}
+                    label="Close details"
+                    icon={<ChevronDown size={24} />}
+                    onClick={onClose}
+                    className={styles.close}
+                />
+
+                {state.status === "loading" && <p className={styles.message}>Loading…</p>}
+                {state.status === "notFound" && (
+                    <p className={styles.message}>This pin doesn&apos;t exist or isn&apos;t visible to you.</p>
+                )}
+                {state.status === "error" && <p className={styles.message}>Couldn&apos;t load this pin.</p>}
+                {state.status === "ready" && <PinDetailsView pin={state.pin} titleId={titleId} />}
+            </div>
+        </section>
+    );
+}
+
+function previewLabel(status: PreviewStatus): string {
+    switch (status) {
+        case "idle":
+        case "paused":  return "Play preview";
+        case "loading": return "Loading preview…";
+        case "playing": return "Pause preview";
+        case "error":   return "Preview unavailable, tap to retry";
+    }
+}
+
+function PreviewIcon({ status }: { status: PreviewStatus }) {
+    switch (status) {
+        case "idle":
+        case "paused":  return <Play size={56} fill="currentColor" />;
+        case "loading": return <LoaderCircle size={56} className={styles.spin} />;
+        case "playing": return <Pause size={56} fill="currentColor" />;
+        case "error":   return <CircleAlert size={56} />;
+    }
+}
+
+type SheetView = "info" | "comments";
+
+function PinDetailsView({ pin, titleId }: { pin: PinDetails; titleId: string }) {
+    const [view, setView] = useState<SheetView>("info");
+    const comments = usePinComments(pin.id, view === "comments");
+    const preview = useAudioPreview(pin.track.deezerId);
+    const canPlay = pin.track.deezerId !== null;
+
+    const showComments = view === "comments";
+    const commentCount = comments.status === "ready" ? comments.comments.length : pin.commentCount;
+
+    return (
+        <div className={styles.content}>
+            <div className={styles.main}>
+                <div className={clsx(styles.coverWrap, preview.status === "playing" && styles.playing)}>
+                    {pin.track.coverUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={pin.track.coverUrl} alt="" aria-hidden="true" className={styles.coverGlow} />
+                    )}
+
+                    {canPlay ? (
+                        <button
+                            type="button"
+                            className={styles.coverButton}
+                            onClick={preview.toggle}
+                            aria-label={previewLabel(preview.status)}
+                        >
+                            {pin.track.coverUrl && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={pin.track.coverUrl} alt="" className={styles.cover} />
+                            )}
+                            <span className={styles.coverIcon} aria-hidden="true">
+                                <PreviewIcon status={preview.status} />
+                            </span>
+                        </button>
+                    ) : (
+                        pin.track.coverUrl && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={pin.track.coverUrl} alt="" className={styles.cover} />
+                        )
+                    )}
+                </div>
+
+                <hgroup className={styles.titleGroup}>
+                    <h2 id={titleId} className={styles.title}>{pin.track.title}</h2>
+                    <p className={styles.artists}>{pin.track.artists.join(", ")}</p>
+                    <p className={styles.album}>{pin.track.album}</p>
+                </hgroup>
+
+                <div className={styles.stats}>
+                    <LikeButton
+                        key={pin.id}
+                        pinId={pin.id}
+                        initialLiked={pin.likedByMe}
+                        initialCount={pin.likeCount}
+                    />
+                    <button
+                        type="button"
+                        className={clsx(styles.stat, showComments && styles.statActive)}
+                        aria-pressed={showComments}
+                        onClick={() => setView((v) => (v === "comments" ? "info" : "comments"))}
+                    >
+                        <MessageSquare size={22} />
+                        <span className="sr-only">Comments</span>
+                        <span>{commentCount}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div className={styles.aside}>
+                <div key={view} className={styles.panel}>
+                    {showComments ? (
+                        <CommentsPanel
+                            status={comments.status}
+                            comments={comments.comments}
+                            onAdd={comments.add}
+                            onRemove={comments.remove}
+                        />
+                    ) : (
+                        <PinInfo pin={pin} />
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function PinInfo({ pin }: { pin: PinDetails }) {
+    return (
+        <div className={styles.info}>
+            <hr className={styles.divider} />
+            <div className={styles.shared}>
+                <p>
+                    Shared by:{" "}
+                    <Link href={profileHref(pin.author.username)} className={styles.author}>
+                        @{pin.author.username}
+                    </Link>
+                </p>
+                <time dateTime={pin.publishedAt}>{formatDate(pin.publishedAt)}</time>
+            </div>
+            {pin.description && (
+                <p className={styles.description}>
+                    <q>{pin.description}</q>
+                </p>
+            )}
+            <hr className={styles.divider} />
+        </div>
+    );
+}

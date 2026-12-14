@@ -8,7 +8,7 @@ import { storage } from "../services/storage/index.js";
 import * as z from 'zod';
 
 const profileSelect = {
-    avatar_url: true,
+    avatar_key: true,
     display_name: true,
     user: { select: { username: true } },
     bio: true,
@@ -18,7 +18,7 @@ const profileSelect = {
 const miniProfileSelect = {
     id: true,
     display_name: true,
-    avatar_url: true,
+    avatar_key: true,
     user: { select: { username: true } },
 } satisfies Prisma.UserProfileSelect;
 
@@ -46,7 +46,7 @@ export async function updateProfile(req: Request, res: Response) {
             data: { display_name, bio },
             select: {
                 display_name: true,
-                avatar_url: true,
+                avatar_key: true,
                 bio: true,
             }
         });
@@ -308,7 +308,7 @@ export async function uploadAvatar(req: Request, res: Response) {
     try {
         await prisma.userProfile.update({
             where: { id: userId },
-            data: { avatar_url: avatarUrl, avatar_key: key },
+            data: { avatar_key: key },
         });
     } catch (err) {
         await storage.remove(key).catch(() => {});
@@ -322,7 +322,7 @@ export async function uploadAvatar(req: Request, res: Response) {
         });
     }
 
-    return res.status(200).json({ success: true, avatar_url: avatarUrl });
+    return res.status(200).json({ success: true, avatar_key: key });
 }
 
 export async function removeAvatar(req: Request, res: Response) {
@@ -341,7 +341,7 @@ export async function removeAvatar(req: Request, res: Response) {
 
     await prisma.userProfile.update({
         where: { id: userId },
-        data: { avatar_url: null, avatar_key: null },
+        data: { avatar_key: null },
     });
 
     if (current.avatar_key) {

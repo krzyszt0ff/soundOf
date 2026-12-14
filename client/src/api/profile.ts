@@ -1,7 +1,7 @@
 import { env } from "@/src/config/env";
 
 export type UploadAvatarResult =
-  | { ok: true; avatarUrl: string }
+  | { ok: true }
   | { ok: false; error: string };
 
 export async function uploadAvatar(file: File): Promise<UploadAvatarResult> {
@@ -16,7 +16,7 @@ export async function uploadAvatar(file: File): Promise<UploadAvatarResult> {
     });
 
     const data = await res.json().catch(() => null);
-    if (res.ok && data?.avatar_url) return { ok: true, avatarUrl: data.avatar_url };
+    if (res.ok) return { ok: true };
     return { ok: false, error: data?.error ?? "Could not upload image" };
   } catch {
     return { ok: false, error: "Network error - try again" };

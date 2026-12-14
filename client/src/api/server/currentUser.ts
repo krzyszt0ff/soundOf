@@ -3,11 +3,12 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { env } from "@/src/config/env";
 import type { CurrentUser } from "@/src/types/user";
+import { storageUrl } from "../urls";
 
 
 type ProfileResponse = {
     profile: {
-        avatar_url: string | null;
+        avatar_key: string | null;
         display_name: string | null;
         bio: string | null;
         user: { username: string };
@@ -30,7 +31,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
         return {
             username: profile.user.username,
             displayName: profile.display_name,
-            avatarUrl: profile.avatar_url,
+            avatarUrl: storageUrl(profile.avatar_key),
             bio: profile.bio,
             followers: profile._count.followers,
             following: profile._count.following,

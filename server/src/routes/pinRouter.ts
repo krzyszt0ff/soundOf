@@ -1,6 +1,6 @@
 import express from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, likePin, unlikePin, viewPinComments } from "../controllers/pinController.js";
+import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, getPinsInBounds, likePin, unlikePin, viewPinComments, getPin } from "../controllers/pinController.js";
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ router.post("/", requireAuth, createPin);
 // loading pins around a point (user's location)
 // INPUT (query): lat, lon, radius (optional, meters), limit (optional)
 // OUTPUT: success: true, pins (sorted by distance) OR success: false, error 
-router.get("/nearby", getNearbyPins);
+router.get("/nearby", requireAuth, getNearbyPins);
 
 // liking a pin (logged-in users only)
 // INPUT (params): id
@@ -43,5 +43,15 @@ router.delete("/:id/comment/:commentId", requireAuth, deleteComment);
 // INPUT (params): (Pin) id
 // OUTPUT: 204 No Content OR success: false, error
 router.delete("/:id", requireAuth, deletePin);
+
+// loading pins inside a map rectangle (visible map area)
+// INPUT (query): minLat, minLon, maxLat, maxLon, limit (optional)
+// OUTPUT: success: true, pins (newest first) OR success: false, error
+router.get("/in-bounds", requireAuth, getPinsInBounds);
+
+// szczegóły jednego pina (z uwzględnieniem widoczności)
+// INPUT (params): id
+// OUTPUT: success: true, pin (+ liked_by_me) OR success: false, error
+router.get("/:id", requireAuth, getPin);
 
 export default router;
