@@ -1,16 +1,14 @@
 import "server-only";
-import { toPinSummary, type PinSummary, type ServerPinSummary } from "@/src/api/pins";
-import { toProfileListItem, type ProfileListItem, type ServerProfileListItem } from "@/src/api/profile";
+import { toProfileListItem, type ProfileListItem, type ServerProfileListItem, profilePinsPath, toPinPage, type PinPage, type PinPageQuery } from "@/src/api/profile";
 import { serverFetch } from "./serverFetch";
 
-export async function getProfilePins(profileId: string, limit: number): Promise<PinSummary[]> {
+export async function getProfilePins(profileId: string, query: PinPageQuery): Promise<PinPage | null> {
     try {
-        const res = await serverFetch(`/api/profile/${encodeURIComponent(profileId)}/pins?limit=${limit}`);
-        if (!res.ok) return [];
-        const json = (await res.json()) as { pins: ServerPinSummary[] };
-        return json.pins.map(toPinSummary);
+        const res = await serverFetch(profilePinsPath(profileId, query));
+        if (!res.ok) return null;
+        return toPinPage(await res.json());
     } catch {
-        return [];
+        return null;
     }
 }
 

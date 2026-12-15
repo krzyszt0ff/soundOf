@@ -1,5 +1,6 @@
 import { env } from "@/src/config/env";
 import { storageUrl } from "./urls";
+import { toPinSummary, type PinSummary, type ServerPinSummary } from "./pins";
 
 export type UploadAvatarResult =
   | { ok: true }
@@ -69,4 +70,49 @@ export async function setFollowing(profileId: string, follow: boolean): Promise<
     } catch {
         return false;
     }
+}
+
+export const PIN_SORTS = ["newest", "oldest", "likes", "comments"] as const;
+export type PinSort = (typeof PIN_SORTS)[number];
+
+export function isPinSort(value: string): value is PinSort {
+    return (PIN_SORTS as readonly string[]).includes(value);
+}
+
+export type PinPageQuery = {
+    sort: PinSort;
+    offset: number;
+    limit: number;
+};
+
+export type PinPage = {
+    pins: PinSummary[];
+    hasMore: boolean;
+};
+
+type ServerPinPage = {
+    pins: ServerPinSummary[];
+    has_more: boolean;
+};
+
+export function profilePinsPath(profileId: string, { sort, offset, limit }: PinPageQuery): string {
+    const params = new URLSearchParams({ sort, offset: String(offset), limit: String(limit) });
+    return `/api/profile/${encodeURIComponent(profileId)}/pins?${params}`;
+}
+
+export function toPinPage(json: ServerPinPage): PinPage {
+    return { pins: json.pins.map(toPinSummary), hasMore: json.has_more };
+}
+
+export async function fetchProfilePins(
+    profileId: string,
+    query: PinPageQuery,
+    signal?: AbortSignal,
+): Promise<PinPage> {
+    const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}${profilePinsPath(profileId, query)}`, {
+        signal,
+        credentials: "include",
+    });
+    if (!res.ok) throw new Error(`Pins request failed: ${res.status}`);
+    return toPinPage((await res.json()) as ServerPinPage);
 }

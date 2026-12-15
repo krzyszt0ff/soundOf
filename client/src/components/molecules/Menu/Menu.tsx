@@ -4,13 +4,14 @@ import { useId, useRef } from "react";
 import type { ReactNode } from "react";
 import clsx from "clsx";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
-import { Ellipsis } from "@/src/components/atoms/Icon/icons";
+import { Check, Ellipsis } from "@/src/components/atoms/Icon/icons";
 import styles from "./menu.module.css";
 
 type BaseItem = {
     label: string;
     icon?: ReactNode;
     tone?: "default" | "danger";
+    selected?: boolean;
 };
 
 export type MenuItem =
@@ -41,7 +42,10 @@ export function Menu({ label, items, icon = <Ellipsis size={28} />, className }:
                         return (
                             <li key={item.label}>
                                 {item.href !== undefined ? (
-                                    <a href={item.href} className={itemClass}>
+                                    <a 
+                                    href={item.href} 
+                                    className={itemClass}
+                                    aria-current={item.selected || undefined}>
                                         {item.icon}
                                         <span>{item.label}</span>
                                     </a>
@@ -49,6 +53,7 @@ export function Menu({ label, items, icon = <Ellipsis size={28} />, className }:
                                     <button
                                         type="button"
                                         className={itemClass}
+                                        aria-current={item.selected || undefined}
                                         onClick={() => {
                                             popoverRef.current?.hidePopover();
                                             item.onSelect();
@@ -56,6 +61,7 @@ export function Menu({ label, items, icon = <Ellipsis size={28} />, className }:
                                     >
                                         {item.icon}
                                         <span>{item.label}</span>
+                                        {item.selected && <Check size={16} className={styles.check} />}
                                     </button>
                                 )}
                             </li>

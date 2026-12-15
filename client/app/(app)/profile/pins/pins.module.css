@@ -1,0 +1,27 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: 0 1rem 2rem;
+}
+
+.header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding-top: 0.75rem;
+}
+
+.title {
+    grid-column: 2;
+    font-size: 1.25rem;
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+}
+
+.sort {
+    justify-self: end;
+}

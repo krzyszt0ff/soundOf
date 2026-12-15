@@ -76,4 +76,12 @@
       animation: none;
     }
   }
+
+  .item[aria-current="true"] {
+    color: var(--accent-green-core);
+  }
+
+  .check {
+    margin-left: auto;
+  }
 }

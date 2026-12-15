@@ -16,11 +16,12 @@ import styles from "./profile.module.css";
 const PREVIEW_PINS = 4;
 
 export default async function Profile() {
-    const [user, pins] = await Promise.all([
+    const [user, pinPage] = await Promise.all([
         getCurrentUser(),
-        getProfilePins("me", PREVIEW_PINS),
+        getProfilePins("me", { sort: "newest", offset: 0, limit: PREVIEW_PINS }),
     ]);
     if (!user) redirect("/signout");
+    const pins = pinPage?.pins ?? [];
 
     return (
         <PageTransition>
