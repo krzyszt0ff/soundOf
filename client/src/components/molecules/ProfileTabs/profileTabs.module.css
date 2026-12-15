@@ -1,0 +1,32 @@
+@layer components {
+  .tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-bottom: var(--surface-border);
+  }
+
+  .tab {
+    margin-bottom: -1px;
+    padding: 0.5rem;
+    text-align: center;
+    color: var(--foreground);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 150ms, border-color 150ms;
+  }
+
+  .tab:hover {
+    color: var(--accent-green-glow);
+  }
+
+  .tab[aria-current="page"] {
+    color: var(--accent-green-core);
+    border-bottom-color: var(--accent-green-core);
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: -2px;
+  }
+}

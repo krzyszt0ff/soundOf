@@ -11,6 +11,7 @@
 .main {
     grid-area: main;
     min-width: 0;
+    position: relative;
 }
 
 .nav {

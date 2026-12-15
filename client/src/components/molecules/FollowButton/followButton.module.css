@@ -1,0 +1,24 @@
+@layer components {
+  .button {
+    min-width: 6.5rem;
+  }
+
+  .hoverLabel {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .button:not([data-state="follow"]):is(:hover, :focus-visible) {
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+
+    .button:not([data-state="follow"]):is(:hover, :focus-visible) .stateLabel {
+      display: none;
+    }
+
+    .button:is(:hover, :focus-visible) .hoverLabel {
+      display: inline;
+    }
+  }
+}

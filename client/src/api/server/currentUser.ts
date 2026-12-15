@@ -1,7 +1,5 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
-import { env } from "@/src/config/env";
 import type { CurrentUser } from "@/src/types/user";
 import { storageUrl } from "../urls";
 import { serverFetch } from "./serverFetch";

@@ -1,0 +1,51 @@
+"use client";
+
+import { useOptimistic, useState, useTransition } from "react";
+import { setFollowing, type FollowRelation } from "@/src/api/profile";
+import { Button } from "@/src/components/atoms/Button/Button";
+import styles from "./followButton.module.css";
+
+type FollowState = "follow" | "following" | "friends";
+
+function stateOf(r: FollowRelation): FollowState {
+    if (!r.followedByMe) return "follow";
+    return r.followsMe ? "friends" : "following";
+}
+
+type FollowButtonProps = {
+    profileId: string;
+    username: string;
+    initial: FollowRelation;
+};
+
+export function FollowButton({ profileId, username, initial }: FollowButtonProps) {
+    const [saved, setSaved] = useState<FollowRelation>(initial);
+    const [shown, setShown] = useOptimistic(saved);
+    const [isPending, startTransition] = useTransition();
+    const state = stateOf(shown);
+
+    function handleClick() {
+        if (isPending) return;
+        const next: FollowRelation = { ...shown, followedByMe: !shown.followedByMe };
+
+        startTransition(async () => {
+            setShown(next);
+            const ok = await setFollowing(profileId, next.followedByMe);
+            if (ok) startTransition(() => setSaved(next));
+        });
+    }
+
+    return (
+        <Button
+            size="sm"
+            variant={state === "follow" ? "primary" : "secondary"}
+            className={styles.button}
+            data-state={state}
+            aria-label={shown.followedByMe ? `Unfollow ${username}` : `Follow ${username}`}
+            onClick={handleClick}
+        >
+            <span className={styles.stateLabel}>{state}</span>
+            {state !== "follow" && <span className={styles.hoverLabel}>unfollow</span>}
+        </Button>
+    );
+}

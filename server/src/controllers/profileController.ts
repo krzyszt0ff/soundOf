@@ -22,6 +22,28 @@ const miniProfileSelect = {
     user: { select: { username: true } },
 } satisfies Prisma.UserProfileSelect;
 
+function relatedProfileSelect(viewerId: string) {
+    return {
+        ...miniProfileSelect,
+        followers: { where: { follower_id: viewerId }, select: { follower_id: true } },
+        following: { where: { followee_id: viewerId }, select: { followee_id: true } },
+    } satisfies Prisma.UserProfileSelect;
+}
+
+type RelatedProfileRow = Prisma.UserProfileGetPayload<{
+    select: ReturnType<typeof relatedProfileSelect>;
+}>;
+
+function toRelatedProfile(p: RelatedProfileRow, viewerId: string) {
+    const { followers, following, ...profile } = p;
+    return {
+        ...profile,
+        is_me: profile.id === viewerId,
+        followed_by_me: followers.length > 0,
+        follows_me: following.length > 0,
+    };
+}
+
 export async function updateProfile(req: Request, res: Response) {
     const userId = req.user?.id;
     if (!userId) {
@@ -200,28 +222,28 @@ async function listFollows(req: Request, res: Response, direction: FollowDirecti
             return res.status(404).json({ success: false, error: "Profile not found" });
         }
 
+        const relSelect = relatedProfileSelect(userId);
+
         if (direction === "followers") {
-            // who is following user
             const rows = await prisma.userFollowing.findMany({
                 where: { followee_id: targetId },
-                select: { created_at: true, follower: { select: miniProfileSelect } },
+                select: { created_at: true, follower: { select: relSelect } },
                 orderBy: { created_at: "desc" },
                 take: limit,
                 skip: offset,
             });
-            const users = rows.map((r) => ({ ...r.follower, followed_at: r.created_at }));
+            const users = rows.map((r) => ({ ...toRelatedProfile(r.follower, userId), followed_at: r.created_at }));
             return res.status(200).json({ success: true, users });
         }
 
-        // who user is following
         const rows = await prisma.userFollowing.findMany({
             where: { follower_id: targetId },
-            select: { created_at: true, followee: { select: miniProfileSelect } },
+            select: { created_at: true, followee: { select: relSelect } },
             orderBy: { created_at: "desc" },
             take: limit,
             skip: offset,
         });
-        const users = rows.map((r) => ({ ...r.followee, followed_at: r.created_at }));
+        const users = rows.map((r) => ({ ...toRelatedProfile(r.followee, userId), followed_at: r.created_at }));
         return res.status(200).json({ success: true, users });
 
     } catch (err) {
