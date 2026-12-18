@@ -222,6 +222,8 @@ export type PinSummary = {
     publishedAt: string;
     likeCount: number;
     commentCount: number;
+    lat: number;
+    lon: number;
 };
 
 export type ServerPinSummary = {
@@ -233,6 +235,8 @@ export type ServerPinSummary = {
         artists: { artist: { name: string } }[];
     };
     _count: { likes: number; comments: number };
+    lat: number;
+    lon: number;
 };
 
 export function toPinSummary(p: ServerPinSummary): PinSummary {
@@ -244,5 +248,7 @@ export function toPinSummary(p: ServerPinSummary): PinSummary {
         publishedAt: p.publish_date,
         likeCount: p._count.likes,
         commentCount: p._count.comments,
+        lat: p.lat,
+        lon: p.lon,
     };
 }

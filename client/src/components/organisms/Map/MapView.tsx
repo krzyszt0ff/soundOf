@@ -14,6 +14,9 @@ import { DarkTiles } from "./DarkTiles";
 import { LocateButton } from "./LocateButton";
 import { PinsLayer } from "./PinsLayer";
 import { UserLocationLayer } from "./UserLocationLayer";
+import { pinQuery } from "@/src/utils/routes";
+import type { MapPinData } from "@/src/api/pins";
+import { SheetFocus } from "./SheetFocus";
 import styles from "./map.module.css";
 
 type MapFocus = {
@@ -24,20 +27,33 @@ type MapFocus = {
 type Viewport = {
     center: LatLngTuple;
     zoom: number;
+    follow: boolean;
 };
+
+function readCenter(params: ReadonlyURLSearchParams): LatLngTuple | null {
+    const lat = parseCoord(params.get("lat"), 90);
+    const lng = parseCoord(params.get("lng"), 180);
+    return lat !== null && lng !== null ? [lat, lng] : null;
+}
 
 function readFocus(params: ReadonlyURLSearchParams): MapFocus | null {
     const pinId = params.get("focus");
-    const lat = parseCoord(params.get("lat"), 90);
-    const lng = parseCoord(params.get("lng"), 180);
-    if (!pinId || lat === null || lng === null) return null;
-    return { pinId, center: [lat, lng] };
+    const center = readCenter(params);
+    if (!pinId || !center) return null;
+    return { pinId, center };
 }
 
-function initialViewport(focus: MapFocus | null, geo: GeoState): Viewport {
-    if (focus) return { center: focus.center, zoom: 16 };
-    if (geo.status === "ready") return { center: [geo.position.lat, geo.position.lng], zoom: USER_ZOOM };
-    return { center: DEFAULT_CENTER, zoom: 13 };
+function initialViewport(params: ReadonlyURLSearchParams, focus: MapFocus | null, geo: GeoState): Viewport {
+    if (focus) return { center: focus.center, zoom: 16, follow: false };
+
+    const linkedCenter = params.get("pin") ? readCenter(params) : null;
+    if (linkedCenter) return { center: linkedCenter, zoom: 16, follow: false };
+    
+    if (geo.status === "ready") {
+        return { center: [geo.position.lat, geo.position.lng], zoom: USER_ZOOM, follow: true };
+    }
+
+    return { center: DEFAULT_CENTER, zoom: 13, follow: true };
 }
 
 export default function MapView() {
@@ -46,13 +62,16 @@ export default function MapView() {
     const geo = useGeolocation();
 
     const [focus] = useState(() => readFocus(searchParams));
-    const [viewport] = useState(() => initialViewport(focus, geo));
-    const [following, setFollowing] = useState(!focus);
+    const [viewport] = useState(() => initialViewport(searchParams, focus, geo));
+    const [following, setFollowing] = useState(viewport.follow);
     const mapRef = useRef<LeafletMap | null>(null);
     const sheetPushedRef = useRef(false);
 
     const sheetPinId = searchParams.get("pin");
     const [shownPinId, setShownPinId] = useState(sheetPinId);
+
+    const [sheetHeight, setSheetHeight] = useState(0);
+    const sheetCenter = sheetPinId ? readCenter(searchParams) : null;
 
     if (sheetPinId !== null && sheetPinId !== shownPinId) {
         setShownPinId(sheetPinId);
@@ -64,9 +83,9 @@ export default function MapView() {
         if (focus) window.history.replaceState(null, "", window.location.pathname);
     }, [focus]);
 
-    function openPinSheet(pinId: string) {
+    function openPinSheet(pin: MapPinData) {
         sheetPushedRef.current = true;
-        window.history.pushState(null, "", `?pin=${encodeURIComponent(pinId)}`);
+        window.history.pushState(null, "", `?${pinQuery(pin)}`);
     }
 
     function closePinSheet() {
@@ -95,6 +114,14 @@ export default function MapView() {
                 zoomControl={false}
                 className={styles.map}
             >
+                {sheetPinId && sheetCenter && sheetHeight > 0 && (
+                    <SheetFocus
+                        key={sheetPinId}
+                        lat={sheetCenter[0]}
+                        lng={sheetCenter[1]}
+                        sheetHeight={sheetHeight}
+                    />
+                )}
                 <DarkTiles />
                 <PinsLayer focusPinId={focus?.pinId ?? null} onExpandPin={openPinSheet} />
                 <UserLocationLayer geo={geo} follow={following} onDetach={() => setFollowing(false)} />
@@ -112,7 +139,11 @@ export default function MapView() {
                     pinId={shownPinId}
                     closing={sheetClosing}
                     onClose={closePinSheet}
-                    onExited={() => setShownPinId(null)}
+                    onExited={() => {
+                        setShownPinId(null);
+                        setSheetHeight(0);
+                    }}
+                    onHeightChange={setSheetHeight}
                 />
             )}
         </div>

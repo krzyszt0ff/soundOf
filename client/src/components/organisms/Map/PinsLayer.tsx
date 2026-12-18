@@ -10,7 +10,7 @@ const MIN_ZOOM_FOR_PINS = 10;
 
 type PinsLayerProps = {
     focusPinId: string | null;
-    onExpandPin: (pinId: string) => void;
+    onExpandPin: (pin: MapPinData) => void;
 };
 
 function toBounds(b: LatLngBounds): Bounds {
@@ -60,7 +60,7 @@ export function PinsLayer({ focusPinId, onExpandPin }: PinsLayerProps) {
             key={pin.id}
             pin={pin}
             autoOpen={pin.id === openPinId}
-            onExpand={() => onExpandPin(pin.id)}
+            onExpand={() => onExpandPin(pin)}
         />
     ));
 }

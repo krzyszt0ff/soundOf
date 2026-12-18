@@ -3,13 +3,14 @@ import type { PinSummary } from "@/src/api/pins";
 import { ChevronRight, EighthNotes, MessageSquare, Star } from "@/src/components/atoms/Icon/icons";
 import { resizeCover } from "@/src/utils/cover";
 import { formatCount, formatDate } from "@/src/utils/format";
+import { pinHref } from "@/src/utils/routes";
 import styles from "./pinCard.module.css";
 
 export function PinCard({ pin }: { pin: PinSummary }) {
     const cover = resizeCover(pin.coverUrl, 128);
 
     return (
-        <Link href={`/?pin=${encodeURIComponent(pin.id)}`} className={styles.card}>
+        <Link href={pinHref(pin)} className={styles.card}>
             {cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={cover} alt="" width={64} height={64} loading="lazy" className={styles.cover} />
