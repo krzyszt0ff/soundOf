@@ -1,6 +1,7 @@
 import { env } from "@/src/config/env";
 import { storageUrl } from "./urls";
 import { toPinSummary, type PinSummary, type ServerPinSummary } from "./pins";
+import { parseApiError, type FieldErrors } from "./errors";
 
 export type UploadAvatarResult =
   | { ok: true }
@@ -115,4 +116,50 @@ export async function fetchProfilePins(
     });
     if (!res.ok) throw new Error(`Pins request failed: ${res.status}`);
     return toPinPage((await res.json()) as ServerPinPage);
+}
+
+const PROFILE_FIELDS = ["display_name", "username", "bio"] as const;
+export type ProfileFieldErrors = FieldErrors<(typeof PROFILE_FIELDS)[number]>;
+
+export type ProfileUpdate = {
+    displayName: string;
+    username: string;
+    bio: string;
+};
+
+export type ProfileUpdateResult =
+    | { ok: true }
+    | { ok: false; error: string | null; fieldErrors: ProfileFieldErrors };
+
+export async function updateProfile(data: ProfileUpdate): Promise<ProfileUpdateResult> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/profile/me`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                display_name: data.displayName,
+                username: data.username,
+                bio: data.bio,
+            }),
+        });
+        if (res.ok) return { ok: true };
+
+        const json = await res.json().catch(() => null);
+        return { ok: false, ...parseApiError(json?.error, PROFILE_FIELDS) };
+    } catch {
+        return { ok: false, error: "Network error - try again", fieldErrors: {} };
+    }
+}
+
+export async function removeAvatar(): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/profile/me/avatar`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
 }

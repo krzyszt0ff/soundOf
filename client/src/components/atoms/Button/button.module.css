@@ -11,12 +11,13 @@
     text-decoration: none;
     cursor: pointer;
     --lift: 0px;
+    --btn-shadow: var(--surface-shadow-color);
     transform: translate(0, calc(-1 * var(--lift)));
     box-shadow:
       5px
       calc(5px + var(--lift))
       0
-      var(--surface-shadow-color);
+      var(--btn-shadow);
     transition:
       transform 50ms ease-out,
       box-shadow 50ms ease-out,
@@ -66,8 +67,13 @@
 
   .destructive {
     --btn-bg: var(--accent-red);
+    --btn-shadow: color-mix(in srgb, var(--accent-red) 50%, transparent);
     border-color: var(--accent-red);
     color: var(--background);
+  }
+
+  .destructive:focus-visible {
+    outline-color: var(--accent-red);
   }
 
   /* sizes */

@@ -81,3 +81,15 @@ function parseServerError(error: unknown): { error: string | null; fieldErrors: 
 
     return { error: "Something went wrong", fieldErrors: {} };
 }
+
+export async function deleteAccount(): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/account/me`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}

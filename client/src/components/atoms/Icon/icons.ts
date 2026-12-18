@@ -28,5 +28,7 @@ export {
     CircleAlert,
     Check,
     ChevronRight,
-    SlidersHorizontal
+    SlidersHorizontal,
+    Pencil,
+    Save,
  } from "lucide-react";
