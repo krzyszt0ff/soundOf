@@ -9,6 +9,7 @@ import jwt from "jsonwebtoken";
 import { env } from '../config/env.js';
 import { Prisma } from "../generated/prisma/client.js";
 import { authCookieOptions } from "../config/cookies.js";
+import { storage } from "../services/storage/index.js";
 
 const SALT_ROUNDS = 12;
 const DUMMY_HASH = bcrypt.hashSync("dummy", SALT_ROUNDS);
@@ -111,4 +112,35 @@ export function logout(req: Request, res: Response) {
 // test function, to delete in the future :((
 export function hello(req : Request, res: Response) {
     return res.json({message: "Hejka patrzcie na mn umiem backend!!!"});
+}
+
+export async function deleteAccount(req: Request, res: Response) {
+    const userId = req.user?.id;
+    if (!userId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
+    try {
+        const profile = await prisma.userProfile.findUnique({
+            where: { id: userId },
+            select: { avatar_key: true },
+        });
+
+        await prisma.userCredentials.delete({ where: { id: userId } });
+
+        if (profile?.avatar_key) {
+            await storage.remove(profile.avatar_key).catch((err) => {
+                console.error("Avatar cleanup failed:", err);
+            });
+        }
+
+        res.clearCookie("token", authCookieOptions);
+        return res.status(204).send();
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
+            return res.status(404).json({ success: false, error: "Account not found" });
+        }
+        console.error("Delete account error:", err);
+        return res.status(500).json({ success: false, error: "Database error occurred" });
+    }
 }

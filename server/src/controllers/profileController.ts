@@ -58,25 +58,36 @@ export async function updateProfile(req: Request, res: Response) {
         });
     }
 
-    const {display_name, bio} = result.data;
-
-    // TBA: uploading avatars
+    const {display_name, bio, username } = result.data;
 
     try {
         const profile = await prisma.userProfile.update({
             where: { id: userId },
-            data: { display_name, bio },
+            data: { 
+                display_name,
+                bio,
+                user: username !== undefined ? { update: { username } } : undefined,
+            },
             select: {
                 display_name: true,
                 avatar_key: true,
                 bio: true,
+                user: { select: { username: true } },
             }
         });
 
         return res.status(200).json({ success: true, profile })
     } catch (err) {
-         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
-            return res.status(404).json({ success: false, error: "Profile not found" });
+        if (err instanceof Prisma.PrismaClientKnownRequestError) {
+            if (err.code === "P2002") {
+                return res.status(409).json({
+                    success: false,
+                    error: { formErrors: [], fieldErrors: { username: ["This username is already taken"] } },
+                });
+            }
+            if (err.code === "P2025") {
+                return res.status(404).json({ success: false, error: "Profile not found" });
+            }
         }
         console.error("Update profile error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
