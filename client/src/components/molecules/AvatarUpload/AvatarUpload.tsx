@@ -5,9 +5,7 @@ import type { ChangeEvent } from "react";
 import { Button } from "../../atoms/Button/Button";
 import { Upload, User } from "lucide-react";
 import styles from "./avatarUpload.module.css";
-
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, validateImage } from "@/src/utils/imageFile";
 
 type AvatarUploadProps = {
     label?: string;
@@ -33,14 +31,7 @@ export function AvatarUpload({ label = "Profile picture", onFileChange }: Avatar
         e.target.value = "";
         if (!file) return;
 
-        if (!ACCEPTED_TYPES.includes(file.type)) {
-            setError("Only JPG, PNG or WebP images are allowed");
-            return;
-        }
-        if (file.size > MAX_SIZE_BYTES) {
-            setError("Image can't be larger than 5 MB");
-            return;
-        }
+        validateImage(file);
 
         setError(null);
         setPreviewUrl(URL.createObjectURL(file));
@@ -75,7 +66,7 @@ export function AvatarUpload({ label = "Profile picture", onFileChange }: Avatar
       <input
         ref={inputRef}
         type="file"
-        accept={ACCEPTED_TYPES.join(",")}
+        accept={ACCEPTED_IMAGE_TYPES.join(",")}
         onChange={handleChange}
         hidden
       />

@@ -58,7 +58,7 @@ function cacheGet(key: string) {
     if (!entry) return undefined;
     cache.delete(key);
     if (entry.expires <= Date.now()) return undefined;
-    cache.set(key, entry); // FIFO - last searches to the front
+    cache.set(key, entry);
     return entry;
 }
 

@@ -1,8 +1,13 @@
 import * as z from 'zod';
+import { usernameSchema } from './credentialsSchema.js';
+
+const optionalText = (max: number) =>
+    z.string().trim().max(max).nullable().transform((v) => (v === "" ? null : v));
 
 export const profileSchema = z.object({
-    display_name: z.string().trim().min(1).max(32).nullable(),
-    bio: z.string().trim().max(200).nullable(),
+    display_name: optionalText(32),
+    bio: optionalText(200),
+    username: usernameSchema,
 })
 
 export const profileIdSchema = z.object({
@@ -20,6 +25,10 @@ export const paginationQuerySchema = z.object({
 
 export const searchProfileSchema = paginationQuerySchema.extend({
     q: z.string().trim().min(1).max(50),
+});
+
+export const usernameParamsSchema = z.object({
+    username: usernameSchema,
 });
 
 export const updateProfileSchema = profileSchema.partial();

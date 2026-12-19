@@ -1,6 +1,6 @@
 import express from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
-import { followProfile, unfollowProfile, updateProfile, viewProfile, getFollowers, getFollowing, searchProfiles, uploadAvatar, removeAvatar } from '../controllers/profileController.js';
+import { followProfile, unfollowProfile, updateProfile, viewProfile, getFollowers, getFollowing, searchProfiles, uploadAvatar, removeAvatar, viewProfileByUsername } from '../controllers/profileController.js';
 import { getUserPins } from '../controllers/pinController.js';
 import { uploadImage } from '../middleware/uploadImage.js';
 
@@ -15,6 +15,11 @@ router.patch("/me", requireAuth, updateProfile);
 // INPUT (query): q, limit?, offset?
 // OUTPUT: success: true, profiles OR success: false, error
 router.get("/search", requireAuth, searchProfiles);
+
+// viewing a profile by username (with the viewer's follow relation)
+// INPUT (params): username
+// OUTPUT: success: true, profile OR success: false, error
+router.get("/u/:username", requireAuth, viewProfileByUsername);
 
 // viewing user profile
 // INPUT: (params) id OR "me" to view own profile

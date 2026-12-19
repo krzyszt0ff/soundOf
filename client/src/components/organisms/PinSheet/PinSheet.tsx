@@ -18,12 +18,14 @@ type PinSheetProps = {
     closing: boolean;
     onClose: () => void;
     onExited: () => void;
+    onHeightChange?: (height: number) => void;
 };
 
-export function PinSheet({ pinId, closing, onClose, onExited }: PinSheetProps) {
+export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: PinSheetProps) {
     const state = usePinDetails(pinId);
     const titleId = useId();
     const closeRef = useRef<HTMLButtonElement>(null);
+    const sectionRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         const previous = document.activeElement as HTMLElement | null;
@@ -40,6 +42,14 @@ export function PinSheet({ pinId, closing, onClose, onExited }: PinSheetProps) {
         return () => document.removeEventListener("keydown", handleKeyDown);
     }, [closing, onClose]);
 
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el || !onHeightChange) return;
+        const observer = new ResizeObserver(() => onHeightChange(el.offsetHeight));
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [onHeightChange]);
+
     const ready = state.status === "ready";
 
     return (
@@ -47,6 +57,7 @@ export function PinSheet({ pinId, closing, onClose, onExited }: PinSheetProps) {
             className={styles.sheet}
             data-closing={closing || undefined}
             inert={closing}
+            ref={sectionRef}
             onTransitionEnd={(e) => {
                 if (closing && e.target === e.currentTarget && e.propertyName === "translate") {
                     onExited();

@@ -1,5 +1,6 @@
 import express from 'express';
-import { hello, register, login, logout } from '../controllers/accountController.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { hello, register, login, logout, deleteAccount } from '../controllers/accountController.js';
 
 const router = express.Router();
 
@@ -20,5 +21,9 @@ router.post('/login', login);
 // INPUT: nah not really
 // OUTPUT: success: true
 router.post('/logout', logout);
+
+// deleting your own account (including profile, pins, comments, likes and follows)
+// OUTPUT: 204 No Content OR success: false, error
+router.delete("/me", requireAuth, deleteAccount);
 
 export default router;

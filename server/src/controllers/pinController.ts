@@ -7,6 +7,7 @@ import { ensureTrackFromDeezer } from "../services/trackService.js";
 import { DeezerError } from "../services/deezerService.js";
 import { paginationQuerySchema, profileIdSchema } from "../schemas/profileSchemas.js";
 import { canViewPin, visiblePinsSql, visiblePinsWhere } from "../services/pinVisibility.js";
+import { PIN_SORTS, userPinsQuerySchema } from "../schemas/pinSchemas.js";
 
 const pinSelect = {
     id: true,
@@ -385,44 +386,35 @@ export async function getUserPins(req: Request, res: Response) {
         return res.status(401).json({ success: false, error: "Unauthorized!" });
     }
 
-    const result = profileIdSchema.safeParse(req.params);
-    if (!result.success) {
-        return res.status(400).json({
-            success: false,
-            error: z.flattenError(result.error)
-        });
-    }
-
     const params = profileIdSchema.safeParse(req.params);
     if (!params.success) {
         return res.status(400).json({ success: false, error: z.flattenError(params.error) });
     }
-    const query = paginationQuerySchema.safeParse(req.query);
+    const query = userPinsQuerySchema.safeParse(req.query);
     if (!query.success) {
         return res.status(400).json({ success: false, error: z.flattenError(query.error) });
     }
 
     const { profile_id } = params.data;
     const targetId = profile_id === "me" ? userId : profile_id;
-    const { limit, offset } = query.data;
+    const { limit, offset, sort } = query.data;
 
     try {
-        const pins = await prisma.pin.findMany({
-            where: {
-                AND: [
-                    { user_id: targetId },
-                    visiblePinsWhere(userId),
-                ],
-            },
+        const rows = await prisma.pin.findMany({
+            where: { AND: [{ user_id: targetId }, visiblePinsWhere(userId)] },
             select: pinSelect,
-            orderBy: { publish_date: "desc" },
-            take: limit,
+            orderBy: PIN_ORDER[sort],
+            take: limit + 1,
             skip: offset,
         });
 
-        return res.status(200).json({ success: true, pins });
+        return res.status(200).json({
+            success: true,
+            pins: rows.slice(0, limit),
+            has_more: rows.length > limit,
+        });
     } catch (err) {
-        console.error(`Get user pins error:`, err);
+        console.error("Get user pins error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }
@@ -502,3 +494,12 @@ export async function getPin(req: Request, res: Response) {
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }
+
+type PinSort = (typeof PIN_SORTS)[number];
+
+const PIN_ORDER: Record<PinSort, Prisma.PinOrderByWithRelationInput[]> = {
+    newest:   [{ publish_date: "desc" }, { id: "asc" }],
+    oldest:   [{ publish_date: "asc" }, { id: "asc" }],
+    likes:    [{ likes: { _count: "desc" } }, { publish_date: "desc" }, { id: "asc" }],
+    comments: [{ comments: { _count: "desc" } }, { publish_date: "desc" }, { id: "asc" }],
+};

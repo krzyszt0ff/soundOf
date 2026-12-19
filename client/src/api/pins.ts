@@ -213,3 +213,42 @@ export async function setPinLiked(id: string, liked: boolean): Promise<boolean> 
         return false;
     }
 }
+
+export type PinSummary = {
+    id: string;
+    trackTitle: string;
+    artists: string[];
+    coverUrl: string | null;
+    publishedAt: string;
+    likeCount: number;
+    commentCount: number;
+    lat: number;
+    lon: number;
+};
+
+export type ServerPinSummary = {
+    id: string;
+    publish_date: string;
+    track: {
+        name: string;
+        album: { cover_url: string | null };
+        artists: { artist: { name: string } }[];
+    };
+    _count: { likes: number; comments: number };
+    lat: number;
+    lon: number;
+};
+
+export function toPinSummary(p: ServerPinSummary): PinSummary {
+    return {
+        id: p.id,
+        trackTitle: p.track.name,
+        artists: p.track.artists.map((a) => a.artist.name),
+        coverUrl: p.track.album.cover_url,
+        publishedAt: p.publish_date,
+        likeCount: p._count.likes,
+        commentCount: p._count.comments,
+        lat: p.lat,
+        lon: p.lon,
+    };
+}

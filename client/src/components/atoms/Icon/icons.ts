@@ -26,4 +26,10 @@ export {
     Pause,
     LoaderCircle,
     CircleAlert,
+    Check,
+    ChevronRight,
+    SlidersHorizontal,
+    Pencil,
+    Save,
+    Copy,
  } from "lucide-react";

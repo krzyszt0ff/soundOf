@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { PinVisibility } from "../generated/prisma/enums.js";
+import { paginationQuerySchema } from "./profileSchemas.js";
 
 export const createPinSchema = z.object({
     deezer_track_id: z.coerce.number().int().positive(),
@@ -43,3 +44,9 @@ export const boundsPinSchema = z.object({
     (b) => b.minLat <= b.maxLat && b.minLon <= b.maxLon,
     { message: "Invalid bounds" },
 );
+
+export const PIN_SORTS = ["newest", "oldest", "likes", "comments"] as const;
+
+export const userPinsQuerySchema = paginationQuerySchema.extend({
+    sort: z.enum(PIN_SORTS).default("newest"),
+});

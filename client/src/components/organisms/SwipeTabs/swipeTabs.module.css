@@ -1,0 +1,77 @@
+@layer components {
+  .root {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tablist {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-bottom: var(--surface-border);
+  }
+
+  .tab {
+    padding: 0.5rem;
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+    transition: color 150ms;
+  }
+
+  .tab:hover {
+    color: var(--accent-green-glow);
+  }
+
+  .tab[aria-selected="true"] {
+    color: var(--accent-green-core);
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--accent-green-glow);
+    outline-offset: -2px;
+  }
+
+  .indicator {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: calc(100% / var(--tab-count));
+    height: 2px;
+    background: var(--accent-green-core);
+    translate: calc(var(--progress, 0) * 100%) 0;
+    pointer-events: none;
+  }
+
+  .track {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .panel {
+    min-width: 0;
+    padding: 1rem 1rem 2rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      scroll-behavior: auto;
+    }
+  }
+}
