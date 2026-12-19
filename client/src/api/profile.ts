@@ -2,6 +2,7 @@ import { env } from "@/src/config/env";
 import { storageUrl } from "./urls";
 import { toPinSummary, type PinSummary, type ServerPinSummary } from "./pins";
 import { parseApiError, type FieldErrors } from "./errors";
+import type { PublicProfile } from "@/src/types/user";
 
 export type UploadAvatarResult =
   | { ok: true }
@@ -162,4 +163,36 @@ export async function removeAvatar(): Promise<boolean> {
     } catch {
         return false;
     }
+}
+
+export type ServerPublicProfile = {
+    id: string;
+    username: string;
+    display_name: string | null;
+    avatar_key: string | null;
+    bio: string | null;
+    _count: { followers: number; following: number; pins: number };
+    is_me: boolean;
+    followed_by_me: boolean;
+    follows_me: boolean;
+};
+
+export function toPublicProfile(p: ServerPublicProfile): PublicProfile {
+    return {
+        id: p.id,
+        username: p.username,
+        displayName: p.display_name,
+        avatarUrl: storageUrl(p.avatar_key),
+        bio: p.bio,
+        followers: p._count.followers,
+        following: p._count.following,
+        pins: p._count.pins,
+        isMe: p.is_me,
+        followedByMe: p.followed_by_me,
+        followsMe: p.follows_me,
+    };
+}
+
+export function parsePinSort(value: string | string[] | undefined): PinSort {
+    return typeof value === "string" && isPinSort(value) ? value : "newest";
 }

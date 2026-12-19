@@ -3,13 +3,16 @@ import { FollowList } from "@/src/components/organisms/FollowList/FollowList";
 import { SwipeTabs } from "@/src/components/organisms/SwipeTabs/SwipeTabs";
 
 type ConnectionsViewProps = {
+    profileId: string;
+    basePath: string;
     initial: "followers" | "following";
+    emptyText: { followers: string; following: string };
 };
 
-export async function ConnectionsView({ initial }: ConnectionsViewProps) {
+export async function ConnectionsView({ profileId, basePath, initial, emptyText }: ConnectionsViewProps) {
     const [followers, following] = await Promise.all([
-        getFollowList("me", "followers"),
-        getFollowList("me", "following"),
+        getFollowList(profileId, "followers"),
+        getFollowList(profileId, "following"),
     ]);
 
     return (
@@ -20,14 +23,14 @@ export async function ConnectionsView({ initial }: ConnectionsViewProps) {
                 {
                     id: "followers",
                     label: "followers",
-                    href: "/profile/followers",
-                    content: <FollowList users={followers} emptyText="Nobody follows you yet." />,
+                    href: `${basePath}/followers`,
+                    content: <FollowList users={followers} emptyText={emptyText.followers} />,
                 },
                 {
                     id: "following",
                     label: "following",
-                    href: "/profile/following",
-                    content: <FollowList users={following} emptyText="You're not following anyone yet." />,
+                    href: `${basePath}/following`,
+                    content: <FollowList users={following} emptyText={emptyText.following} />,
                 },
             ]}
         />

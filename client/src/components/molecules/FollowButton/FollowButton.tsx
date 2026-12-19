@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { setFollowing, type FollowRelation } from "@/src/api/profile";
 import { Button } from "@/src/components/atoms/Button/Button";
+import { useRouter } from "next/navigation";
 import styles from "./followButton.module.css";
 
 type FollowState = "follow" | "following" | "friends";
@@ -16,9 +17,12 @@ type FollowButtonProps = {
     profileId: string;
     username: string;
     initial: FollowRelation;
+    size?: "sm" | "md";
+    refreshAfterChange?: boolean;
 };
 
-export function FollowButton({ profileId, username, initial }: FollowButtonProps) {
+export function FollowButton({ profileId, username, initial, size = "sm", refreshAfterChange = false }: FollowButtonProps) {
+    const router = useRouter();
     const [saved, setSaved] = useState<FollowRelation>(initial);
     const [shown, setShown] = useOptimistic(saved);
     const [isPending, startTransition] = useTransition();
@@ -31,13 +35,18 @@ export function FollowButton({ profileId, username, initial }: FollowButtonProps
         startTransition(async () => {
             setShown(next);
             const ok = await setFollowing(profileId, next.followedByMe);
-            if (ok) startTransition(() => setSaved(next));
+            if (ok) {
+                startTransition(() => {
+                    setSaved(next);
+                    if (refreshAfterChange) router.refresh();
+                });
+            }
         });
     }
 
     return (
         <Button
-            size="sm"
+            size={size}
             variant={state === "follow" ? "primary" : "secondary"}
             className={styles.button}
             data-state={state}

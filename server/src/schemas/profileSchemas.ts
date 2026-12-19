@@ -27,4 +27,8 @@ export const searchProfileSchema = paginationQuerySchema.extend({
     q: z.string().trim().min(1).max(50),
 });
 
+export const usernameParamsSchema = z.object({
+    username: usernameSchema,
+});
+
 export const updateProfileSchema = profileSchema.partial();

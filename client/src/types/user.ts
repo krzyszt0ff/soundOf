@@ -7,3 +7,10 @@ export type CurrentUser = {
     following: number;
     pins: number;
 };
+
+export type PublicProfile = CurrentUser & {
+    id: string;
+    isMe: boolean;
+    followedByMe: boolean;
+    followsMe: boolean;
+};

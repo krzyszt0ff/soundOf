@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/src/components/atoms/Button/Button";
-import { Check, Share } from "@/src/components/atoms/Icon/icons";
+import { Check, Copy} from "@/src/components/atoms/Icon/icons";
 import { copyText } from "@/src/utils/clipboard";
 
 type ShareButtonProps = {
@@ -25,7 +25,7 @@ export function ShareButton({ path, label = "Copy link", className }: ShareButto
     return (
         <>
             <Button size="sm" aria-label={label} onClick={handleClick} className={className}>
-                {copied ? <Check size={18} /> : <Share size={18} />}
+                {copied ? <Check size={18} /> : <Copy size={18} />}
             </Button>
             <span className="sr-only" aria-live="polite">
                 {copied ? "Link copied" : ""}

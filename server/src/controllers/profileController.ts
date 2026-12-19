@@ -5,6 +5,8 @@ import { Prisma } from "../generated/prisma/client.js";
 import { randomUUID } from "node:crypto";
 import { processAvatar } from "../services/imageService.js";
 import { storage } from "../services/storage/index.js";
+import { visiblePinsWhere } from "../services/pinVisibility.js";
+import { usernameParamsSchema } from "../schemas/profileSchemas.js";
 import * as z from 'zod';
 
 const profileSelect = {
@@ -22,20 +24,22 @@ const miniProfileSelect = {
     user: { select: { username: true } },
 } satisfies Prisma.UserProfileSelect;
 
-function relatedProfileSelect(viewerId: string) {
+function relationSelect(viewerId: string) {
     return {
-        ...miniProfileSelect,
         followers: { where: { follower_id: viewerId }, select: { follower_id: true } },
         following: { where: { followee_id: viewerId }, select: { followee_id: true } },
     } satisfies Prisma.UserProfileSelect;
 }
 
-type RelatedProfileRow = Prisma.UserProfileGetPayload<{
-    select: ReturnType<typeof relatedProfileSelect>;
-}>;
+function relatedProfileSelect(viewerId: string) {
+    return { ...miniProfileSelect, ...relationSelect(viewerId) } satisfies Prisma.UserProfileSelect;
+}
 
-function toRelatedProfile(p: RelatedProfileRow, viewerId: string) {
-    const { followers, following, ...profile } = p;
+function withRelation<T extends { id: string; followers: unknown[]; following: unknown[] }>(
+    row: T,
+    viewerId: string,
+) {
+    const { followers, following, ...profile } = row;
     return {
         ...profile,
         is_me: profile.id === viewerId,
@@ -243,7 +247,7 @@ async function listFollows(req: Request, res: Response, direction: FollowDirecti
                 take: limit,
                 skip: offset,
             });
-            const users = rows.map((r) => ({ ...toRelatedProfile(r.follower, userId), followed_at: r.created_at }));
+            const users = rows.map((r) => ({ ...withRelation(r.follower, userId), followed_at: r.created_at }));
             return res.status(200).json({ success: true, users });
         }
 
@@ -254,7 +258,7 @@ async function listFollows(req: Request, res: Response, direction: FollowDirecti
             take: limit,
             skip: offset,
         });
-        const users = rows.map((r) => ({ ...toRelatedProfile(r.followee, userId), followed_at: r.created_at }));
+        const users = rows.map((r) => ({ ...withRelation(r.followee, userId), followed_at: r.created_at }));
         return res.status(200).json({ success: true, users });
 
     } catch (err) {
@@ -301,6 +305,55 @@ export async function searchProfiles(req: Request, res: Response) {
         return res.status(200).json({ success: true, profiles });
     } catch (err) {
         console.error("Search profiles error:", err);
+        return res.status(500).json({ success: false, error: "Database error occurred" });
+    }
+}
+
+export async function viewProfileByUsername(req: Request, res: Response) {
+    const viewerId = req.user?.id;
+    if (!viewerId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
+    const params = usernameParamsSchema.safeParse(req.params);
+    if (!params.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(params.error) });
+    }
+
+    try {
+        const account = await prisma.userCredentials.findUnique({
+            where: { username: params.data.username },
+            select: {
+                username: true,
+                profile: {
+                    select: {
+                        id: true,
+                        display_name: true,
+                        avatar_key: true,
+                        bio: true,
+                        _count: {
+                            select: {
+                                followers: true,
+                                following: true,
+                                pins: { where: visiblePinsWhere(viewerId) },
+                            },
+                        },
+                        ...relationSelect(viewerId),
+                    },
+                },
+            },
+        });
+
+        if (!account?.profile) {
+            return res.status(404).json({ success: false, error: "Profile not found" });
+        }
+
+        return res.status(200).json({
+            success: true,
+            profile: { ...withRelation(account.profile, viewerId), username: account.username },
+        });
+    } catch (err) {
+        console.error("View profile by username error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }
