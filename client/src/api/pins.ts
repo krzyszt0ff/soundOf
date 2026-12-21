@@ -132,7 +132,7 @@ export type PinDetails = {
     likedByMe: boolean;
 };
 
-type ServerPinDetails = {
+export type ServerPinDetails = {
     id: string;
     lat: number;
     lon: number;
@@ -162,7 +162,7 @@ export class PinNotFoundError extends Error {
     }
 }
 
-function toPinDetails(p: ServerPinDetails): PinDetails {
+export function toPinDetails(p: ServerPinDetails): PinDetails {
     return {
         id: p.id,
         lat: p.lat,

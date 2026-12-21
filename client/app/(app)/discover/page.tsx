@@ -1,7 +1,5 @@
-export default async function Discover () {
-    return (
-        <div>
-            Hejka, tu mozesz odkryc se piosenki
-        </div>
-    );
+import { FeedDebug } from "./FeedDebug";
+
+export default function Discover() {
+    return <FeedDebug />;
 }
