@@ -8,7 +8,7 @@ import { usePinComments } from "@/src/hooks/usePinComments";
 import { usePinDetails } from "@/src/hooks/usePinDetails";
 import { formatDate } from "@/src/utils/format";
 import { profileHref } from "@/src/utils/routes";
-import { CommentsPanel } from "./CommentsPanel";
+import { CommentsPanel } from "../CommentsPanel/CommentsPanel";
 import { LikeButton } from "@/src/components/molecules/LikeButton/LikeButton";
 import { StatButton } from "@/src/components/atoms/StatButton/StatButton";
 import { useAudioPreview, type PreviewStatus } from "@/src/hooks/useAudioPreview";
@@ -184,6 +184,7 @@ function PinDetailsView({ pin, titleId }: { pin: PinDetails; titleId: string }) 
                             comments={comments.comments}
                             onAdd={comments.add}
                             onRemove={comments.remove}
+                            className={styles.comment}
                         />
                     ) : (
                         <PinInfo pin={pin} />

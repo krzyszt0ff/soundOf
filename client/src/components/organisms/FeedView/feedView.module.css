@@ -56,4 +56,13 @@
             transition: none;
         }
     }
+
+    .commentsSheet {
+        height: min(70dvh, 40rem);
+    }
+
+    .comments {
+        flex: 1;
+        min-height: 0;
+    }
 }

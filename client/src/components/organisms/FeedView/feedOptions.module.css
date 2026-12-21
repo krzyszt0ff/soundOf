@@ -1,0 +1,37 @@
+@layer components {
+    .list {
+        display: grid;
+        justify-content: center;
+        gap: 0.25rem;
+        padding-block: 0.5rem 1rem;
+    }
+
+    .item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        color: var(--foreground);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: color 150ms;
+    }
+
+    .item svg {
+        flex-shrink: 0;
+        color: var(--accent-green-core);
+    }
+
+    @media (hover: hover) {
+        .item:hover {
+            color: var(--accent-green-glow);
+        }
+    }
+
+    .item:focus-visible {
+        outline: 2px solid var(--accent-green-glow);
+        outline-offset: -2px;
+    }
+}

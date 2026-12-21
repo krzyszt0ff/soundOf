@@ -32,4 +32,6 @@ export {
     Pencil,
     Save,
     Copy,
+    Frown,
+    ExternalLink,
  } from "lucide-react";

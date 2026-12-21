@@ -91,6 +91,14 @@ export function useFeed() {
         setFeed((f) => f && startFeed(f.origin, includeSeen));
     }
 
+    function updatePin(pinId: string, update: (pin: FeedPin) => FeedPin) {
+        setFeed((f) => f && { ...f, pins: f.pins.map((p) => (p.id === pinId ? update(p) : p)) });
+    }
+
+    function removePin(pinId: string) {
+        setFeed((f) => f && { ...f, pins: f.pins.filter((p) => p.id !== pinId) });
+    }
+
     return {
         status: feedStatus(feed),
         pins: feed?.pins ?? NO_PINS,
@@ -99,5 +107,7 @@ export function useFeed() {
         originSource: feed?.origin.source ?? null,
         loadMore,
         restart,
+        updatePin,
+        removePin
     };
 }

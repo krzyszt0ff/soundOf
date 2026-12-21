@@ -1,17 +1,23 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import type { FeedPin } from "@/src/api/feed";
+import { type FeedPin, markPinsSeen } from "@/src/api/feed";
 import { Button } from "@/src/components/atoms/Button/Button";
 import { useFeed } from "@/src/hooks/useFeed";
 import { FeedCard } from "./FeedCard";
 import { useFeedPlayer } from "@/src/hooks/useFeedPlayer";
 import { useSeenTracker } from "@/src/hooks/useSeenTracker";
+import { BottomSheet } from "@/src/components/molecules/BottomSheet/BottomSheet";
+import { FeedComments } from "./FeedComments";
+import { FeedOptions } from "./FeedOptions";
 import styles from "./feedView.module.css";
 
 const ACTIVE_RATIO = 0.6; // a slide is active when 60% of it is visible
 const PRELOAD_AHEAD = 3; // fetch the next page this many cards before the end
 const END_SLIDE = "end";
+
+type SheetKind = "comments" | "options";
+type FeedSheet = { kind: SheetKind; pin: FeedPin; open: boolean; key: number };
 
 type Feed = ReturnType<typeof useFeed>;
 
@@ -31,6 +37,23 @@ export function FeedView() {
     const activePin = pins.find((p) => p.id === activePinId) ?? null;
     const player = useFeedPlayer(activePin);
     useSeenTracker(activePinId);
+
+    const [sheet, setSheet] = useState<FeedSheet | null>(null);
+
+    function openSheet(kind: SheetKind, pin: FeedPin) {
+        setSheet((s) => ({ kind, pin, open: true, key: (s?.key ?? 0) + 1 }));
+    }
+
+    function closeSheet() {
+        setSheet((s) => (s?.open ? { ...s, open: false } : s));
+    }
+
+    function notInterested(pin: FeedPin) {
+        markPinsSeen([pin.id]);
+        feed.removePin(pin.id);
+        closeSheet();
+    }
+
     const showEnd = pins.length === 0 || status === "error" || !hasMore;
 
     const onSlideActive = useEffectEvent((slideId: string) => {
@@ -87,6 +110,8 @@ export function FeedView() {
                             eager={index === 0}
                             playback={pin.id === activePinId ? player.playback : "idle"}
                             onTogglePlay={pin.id === activePinId ? player.toggle : undefined}
+                            onOpenComments={() => openSheet("comments", pin)}
+                            onOpenOptions={() => openSheet("options", pin)}
                         />
                     </div>
                 ))}
@@ -99,6 +124,27 @@ export function FeedView() {
                     </div>
                 )}
             </div>
+
+            <BottomSheet
+                open={sheet?.open ?? false}
+                onClose={closeSheet}
+                label={sheet?.kind === "comments" ? "Comments" : "Pin options"}
+                className={sheet?.kind === "comments" ? styles.commentsSheet : undefined}
+            >
+                {sheet?.kind === "comments" && (
+                    <FeedComments
+                        key={sheet.key}
+                        pin={sheet.pin}
+                        className={styles.comments}
+                        onCountChange={(delta) =>
+                            feed.updatePin(sheet.pin.id, (p) => ({ ...p, commentCount: p.commentCount + delta }))
+                        }
+                    />
+                )}
+                {sheet?.kind === "options" && (
+                    <FeedOptions key={sheet.key} pin={sheet.pin} onNotInterested={() => notInterested(sheet.pin)} />
+                )}
+            </BottomSheet>
         </div>
     );
 }
