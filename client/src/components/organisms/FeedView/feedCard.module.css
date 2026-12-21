@@ -8,6 +8,12 @@
         gap: 1rem;
         padding: 1rem;
         text-align: center;
+        --reserved: 18rem; /* height of everything on the card except the cover */
+        --cover-size: min(100cqi - 2rem, 100cqb - var(--reserved), 30rem);
+    }
+
+    .card:has(.description) {
+        --reserved: 21.5rem;
     }
 
     .author {
@@ -41,7 +47,7 @@
     /* the slide is a size container: cqi = its width, cqb = its height */
     .cover {
         flex-shrink: 0;
-        width: min(100cqi - 2rem, 100cqb - 18rem, 30rem);
+        width: var(--cover-size);
     }
 
     .distance {
@@ -91,5 +97,18 @@
         width: auto;
         height: auto;
         color: var(--foreground);
+    }
+
+    .description {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        max-width: var(--cover-size);
+        font-size: 0.875rem;
+        line-height: 1.4;
+        color: var(--foreground-muted);
+        overflow-wrap: anywhere;
+        text-wrap: pretty;
     }
 }

@@ -63,6 +63,12 @@ export function FeedCard({
                 </span>
             </PlayableCover>
 
+            {pin.description && (
+                <p className={styles.description}>
+                    <q>{pin.description}</q>
+                </p>
+            )}
+            
             <hgroup className={styles.titleGroup}>
                 <h2 id={titleId} className={styles.title}>{pin.track.title}</h2>
                 <p className={styles.artists}>{pin.track.artists.join(", ")}</p>
