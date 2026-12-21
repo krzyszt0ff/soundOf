@@ -19,6 +19,7 @@ model Pin {
     user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
     likes PinLike[]
     comments PinComment[]
+    views PinView[]
 
     @@index([user_id, publish_date(sort: Desc)])
 }
@@ -44,4 +45,15 @@ model PinComment {
     user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
     @@index([pin_id, publish_date])
+}
+
+model PinView {
+    user_id String
+    pin_id String
+    seen_at DateTime @default(now())
+
+    user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+    pin Pin @relation(fields: [pin_id], references: [id], onDelete: Cascade)
+
+    @@id([user_id, pin_id])
 }

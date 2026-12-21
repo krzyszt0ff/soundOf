@@ -9,7 +9,7 @@ import { paginationQuerySchema, profileIdSchema } from "../schemas/profileSchema
 import { canViewPin, visiblePinsSql, visiblePinsWhere } from "../services/pinVisibility.js";
 import { PIN_SORTS, userPinsQuerySchema } from "../schemas/pinSchemas.js";
 
-const pinSelect = {
+export const pinSelect = {
     id: true,
     lat: true,
     lon: true,

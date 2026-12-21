@@ -1,0 +1,16 @@
+import express from "express";
+import { getFeed, markPinsSeen } from "../controllers/feedController.js";
+
+const router = express.Router();
+
+// feed of pins sorted by distance, skipping recently seen ones
+// INPUT (query): lat, lon, include_seen (optional), limit (optional) OR cursor, limit (optional)
+// OUTPUT: success: true, pins, next_cursor (null at the end) OR success: false, error
+router.get("/", getFeed);
+
+// marking pins as seen
+// INPUT (body): pin_ids
+// OUTPUT: 204 No Content OR success: false, error
+router.post("/seen", markPinsSeen);
+
+export default router;

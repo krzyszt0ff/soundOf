@@ -3,6 +3,7 @@ import accountRouter from './routes/accountRouter.js';
 import profileRouter from './routes/profileRouter.js';
 import musicRouter from './routes/musicRouter.js';
 import pinRouter from './routes/pinRouter.js';
+import feedRouter from './routes/feedRouter.js';
 import { env } from './config/env.js';
 import { prisma } from './lib/prisma.js';
 import cors from 'cors';
@@ -33,6 +34,7 @@ app.use("/api/account", accountRouter);
 app.use("/api/profile", profileRouter);  
 app.use("/api/music", musicLimiter, requireAuth, musicRouter);
 app.use("/api/pins", pinRouter);
+app.use("/api/feed", requireAuth, feedRouter);
 
 app.use(errorHandler);
 
