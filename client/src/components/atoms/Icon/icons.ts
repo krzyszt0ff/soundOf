@@ -34,4 +34,5 @@ export {
     Copy,
     Frown,
     ExternalLink,
+    Flag,
  } from "lucide-react";

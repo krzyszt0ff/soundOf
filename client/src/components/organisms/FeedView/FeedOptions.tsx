@@ -1,14 +1,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { FeedPin } from "@/src/api/feed";
-import { ArrowLeft, EighthNotes, ExternalLink, Frown, MapPin, User } from "@/src/components/atoms/Icon/icons";
+import { Button } from "@/src/components/atoms/Button/Button";
+import { ArrowLeft, EighthNotes, ExternalLink, Flag, Frown, MapPin, User } from "@/src/components/atoms/Icon/icons";
+import { ReportForm } from "@/src/components/molecules/ReportForm/ReportForm";
 import { pinHref, profileHref } from "@/src/utils/routes";
 import styles from "./feedOptions.module.css";
 
 type FeedOptionsProps = {
     pin: FeedPin;
     onNotInterested: () => void;
+    onReported: () => void;
+    onDone: () => void;
 };
+
+type OptionsView = "main" | "streaming" | "report" | "reported";
 
 type StreamingLink = { label: string; href: string };
 
@@ -18,15 +24,37 @@ function streamingLinks(pin: FeedPin): StreamingLink[] {
         ...(pin.track.deezerId !== null
             ? [{ label: "Deezer", href: `https://www.deezer.com/track/${pin.track.deezerId}` }]
             : []),
-        /* LINKING TO OTHER STREAMING SERVICES DONE THIS WAY TEMPORARILY (?) 
-        MIGHT SYNC DATA WITH OTHER STREAMING SERVICES IN A MORE ROBUST WAY IN THE FUTURE*/
         { label: "Spotify", href: `https://open.spotify.com/search/${query}` },
         { label: "YouTube Music", href: `https://music.youtube.com/search?q=${query}` },
     ];
 }
 
-export function FeedOptions({ pin, onNotInterested }: FeedOptionsProps) {
-    const [view, setView] = useState<"main" | "streaming">("main");
+export function FeedOptions({ pin, onNotInterested, onReported, onDone }: FeedOptionsProps) {
+    const [view, setView] = useState<OptionsView>("main");
+
+    if (view === "report") {
+        return (
+            <ReportForm
+                pinId={pin.id}
+                onCancel={() => setView("main")}
+                onReported={() => {
+                    setView("reported");
+                    onReported();
+                }}
+            />
+        );
+    }
+
+    if (view === "reported") {
+        return (
+            <div className={styles.done}>
+                <p>Thanks for letting us know. This pin won&apos;t show up in your feed anymore.</p>
+                <Button size="sm" variant="secondary" onClick={onDone}>
+                    done
+                </Button>
+            </div>
+        );
+    }
 
     if (view === "streaming") {
         return (
@@ -68,6 +96,11 @@ export function FeedOptions({ pin, onNotInterested }: FeedOptionsProps) {
             <li>
                 <button type="button" className={styles.item} onClick={onNotInterested}>
                     <Frown size={20} /> Not interested
+                </button>
+            </li>
+            <li>
+                <button type="button" className={styles.item} onClick={() => setView("report")}>
+                    <Flag size={20} /> Report
                 </button>
             </li>
         </ul>

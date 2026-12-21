@@ -67,3 +67,17 @@ export function markPinsSeen(pinIds: string[]): void {
         });
     }
 }
+
+export async function dismissPin(pinId: string): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/feed/dismiss`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin_id: pinId }),
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}

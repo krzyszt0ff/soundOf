@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { type FeedPin, markPinsSeen } from "@/src/api/feed";
+import { dismissPin, type FeedPin } from "@/src/api/feed";
 import { Button } from "@/src/components/atoms/Button/Button";
 import { useFeed } from "@/src/hooks/useFeed";
 import { FeedCard } from "./FeedCard";
@@ -49,7 +49,7 @@ export function FeedView() {
     }
 
     function notInterested(pin: FeedPin) {
-        markPinsSeen([pin.id]);
+        void dismissPin(pin.id);
         feed.removePin(pin.id);
         closeSheet();
     }
@@ -142,7 +142,13 @@ export function FeedView() {
                     />
                 )}
                 {sheet?.kind === "options" && (
-                    <FeedOptions key={sheet.key} pin={sheet.pin} onNotInterested={() => notInterested(sheet.pin)} />
+                    <FeedOptions
+                        key={sheet.key}
+                        pin={sheet.pin}
+                        onNotInterested={() => notInterested(sheet.pin)}
+                        onReported={() => feed.removePin(sheet.pin.id)}
+                        onDone={closeSheet}
+                    />
                 )}
             </BottomSheet>
         </div>

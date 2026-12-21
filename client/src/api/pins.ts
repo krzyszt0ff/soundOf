@@ -252,3 +252,20 @@ export function toPinSummary(p: ServerPinSummary): PinSummary {
         lon: p.lon,
     };
 }
+
+export const REPORT_REASONS = ["spam", "offensive", "harassment", "explicit", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export async function reportPin(pinId: string, reason: ReportReason, details: string): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/${encodeURIComponent(pinId)}/report`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reason, details }),
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}
