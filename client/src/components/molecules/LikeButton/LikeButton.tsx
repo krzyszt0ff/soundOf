@@ -2,7 +2,8 @@ import { useOptimistic, useState, useTransition } from "react";
 import clsx from "clsx";
 import { setPinLiked } from "@/src/api/pins";
 import { Star } from "@/src/components/atoms/Icon/icons";
-import styles from "./pinSheet.module.css";
+import { StatButton, type StatLayout } from "@/src/components/atoms/StatButton/StatButton";
+import styles from "./likeButton.module.css";
 
 type LikeState = { liked: boolean; count: number };
 
@@ -10,9 +11,10 @@ type LikeButtonProps = {
     pinId: string;
     initialLiked: boolean;
     initialCount: number;
+    layout?: StatLayout;
 };
 
-export function LikeButton({ pinId, initialLiked, initialCount }: LikeButtonProps) {
+export function LikeButton({ pinId, initialLiked, initialCount, layout = "inline" }: LikeButtonProps) {
     const [saved, setSaved] = useState<LikeState>({ liked: initialLiked, count: initialCount });
     const [shown, setShown] = useOptimistic(saved);
     const [isPending, startTransition] = useTransition();
@@ -36,17 +38,21 @@ export function LikeButton({ pinId, initialLiked, initialCount }: LikeButtonProp
     }
 
     return (
-        <button
-            type="button"
-            className={clsx(styles.stat, shown.liked && styles.statActive)}
+        <StatButton
+            layout={layout}
+            label="Like"
+            count={shown.count}
+            active={shown.liked}
             aria-pressed={shown.liked}
             onClick={handleClick}
-        >
-            <span key={pulseKey} className={clsx(styles.likeIcon, pulseKey > 0 && styles.pulse)}>
-                <Star size={22} />
-            </span>
-            <span className="sr-only">Like</span>
-            <span>{shown.count}</span>
-        </button>
+            icon={
+                <span
+                    key={pulseKey}
+                    className={clsx(styles.icon, shown.liked && styles.filled, pulseKey > 0 && styles.pulse)}
+                >
+                    <Star size={layout === "stacked" ? 28 : 22} />
+                </span>
+            }
+        />
     );
 }

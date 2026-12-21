@@ -16,3 +16,21 @@ const countFormatter = new Intl.NumberFormat("en", {
 export function formatCount(n: number): string {
     return countFormatter.format(n);
 }
+
+const metersFormatter = new Intl.NumberFormat("en", {
+    style: "unit",
+    unit: "meter",
+    unitDisplay: "short",
+});
+
+const kilometersFormatter = new Intl.NumberFormat("en", {
+    style: "unit",
+    unit: "kilometer",
+    unitDisplay: "short",
+    maximumFractionDigits: 1,
+});
+
+export function formatDistance(meters: number): string {
+    if (meters < 950) return metersFormatter.format(Math.max(10, Math.round(meters / 10) * 10));
+    return kilometersFormatter.format(meters / 1000);
+}
