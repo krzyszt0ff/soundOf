@@ -1,5 +1,5 @@
 import express from "express";
-import { getFeed, markPinsSeen } from "../controllers/feedController.js";
+import { dismissPin, getFeed, markPinsSeen } from "../controllers/feedController.js";
 
 const router = express.Router();
 
@@ -12,5 +12,10 @@ router.get("/", getFeed);
 // INPUT (body): pin_ids
 // OUTPUT: 204 No Content OR success: false, error
 router.post("/seen", express.text(), markPinsSeen);
+
+// hiding a pin from the feed for good ("not interested")
+// INPUT (body): pin_id
+// OUTPUT: 204 No Content OR success: false, error
+router.post("/dismiss", dismissPin);
 
 export default router;

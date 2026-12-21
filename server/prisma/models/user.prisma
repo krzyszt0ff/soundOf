@@ -25,6 +25,7 @@ model UserProfile {
     pin_likes       PinLike[]
     pin_comments    PinComment[]
     pin_views       PinView[]
+    pin_reports     PinReport[]
 }
 
 model UserFollowing {

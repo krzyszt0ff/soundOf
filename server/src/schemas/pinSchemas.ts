@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { PinVisibility } from "../generated/prisma/enums.js";
+import { PinVisibility, ReportReason } from "../generated/prisma/enums.js";
 import { paginationQuerySchema } from "./profileSchemas.js";
 
 export const createPinSchema = z.object({
@@ -49,4 +49,9 @@ export const PIN_SORTS = ["newest", "oldest", "likes", "comments"] as const;
 
 export const userPinsQuerySchema = paginationQuerySchema.extend({
     sort: z.enum(PIN_SORTS).default("newest"),
+});
+
+export const reportPinSchema = z.object({
+    reason: z.enum(ReportReason),
+    details: z.string().trim().max(500).optional().transform((value) => value || null),
 });

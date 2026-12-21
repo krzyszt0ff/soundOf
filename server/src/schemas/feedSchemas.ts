@@ -49,3 +49,7 @@ export const feedQuerySchema = z.union([nextPageSchema, firstPageSchema]);
 export const markSeenSchema = z.object({
     pin_ids: z.array(z.uuid()).min(1).max(100),
 });
+
+export const dismissSchema = z.object({
+    pin_id: z.uuid(),
+});

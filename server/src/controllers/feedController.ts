@@ -2,9 +2,10 @@ import { Request, Response } from "express";
 import * as z from "zod";
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
-import { encodeFeedCursor, feedQuerySchema, markSeenSchema } from "../schemas/feedSchemas.js";
+import { encodeFeedCursor, feedQuerySchema, markSeenSchema, dismissSchema } from "../schemas/feedSchemas.js";
 import { visiblePinsSql } from "../services/pinVisibility.js";
 import { pinSelect } from "./pinController.js";
+import { dismissPinFor } from "../services/pinViews.js";
 
 const SEEN_TTL_DAYS = 30;
 
@@ -24,14 +25,9 @@ export async function getFeed(req: Request, res: Response) {
     const after = "cursor" in query ? query.cursor : null;
     const { lat, lon, include_seen } = session;
 
-    const unseenSql = include_seen
-        ? Prisma.empty
-        : Prisma.sql`AND NOT EXISTS (
-              SELECT 1 FROM "PinView" v
-              WHERE v.user_id = ${viewerId}
-                AND v.pin_id = p.id
-                AND v.seen_at > now() - make_interval(days => ${SEEN_TTL_DAYS}::int)
-          )`;
+    const hiddenSql = include_seen
+        ? Prisma.sql`v.dismissed`
+        : Prisma.sql`(v.dismissed OR v.seen_at > now() - make_interval(days => ${SEEN_TTL_DAYS}::int))`;
 
     const afterSql = after
         ? Prisma.sql`WHERE (c.distance, c.id) > (${after.d}::float8, ${after.id}::text)`
@@ -48,7 +44,12 @@ export async function getFeed(req: Request, res: Response) {
                 FROM "Pin" p, origin
                 WHERE ${visiblePinsSql(viewerId)}
                   AND p.user_id <> ${viewerId}
-                  ${unseenSql}
+                  AND NOT EXISTS (
+                    SELECT 1 FROM "PinView" v
+                    WHERE v.user_id = ${viewerId}
+                    AND v.pin_id = p.id
+                    AND ${hiddenSql}
+                )
             )
             SELECT c.id, c.distance
             FROM candidates c
@@ -122,6 +123,29 @@ export async function markPinsSeen(req: Request, res: Response) {
         return res.status(204).end();
     } catch (err) {
         console.error("Mark pins seen error:", err);
+        return res.status(500).json({ success: false, error: "Database error occurred" });
+    }
+}
+
+export async function dismissPin(req: Request, res: Response) {
+    const viewerId = req.user?.id;
+    if (!viewerId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
+    const result = dismissSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(result.error) });
+    }
+
+    try {
+        await dismissPinFor(viewerId, result.data.pin_id);
+        return res.status(204).end();
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+            return res.status(404).json({ success: false, error: "Pin not found" });
+        }
+        console.error("Dismiss pin error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }
