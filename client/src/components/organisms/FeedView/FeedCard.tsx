@@ -4,9 +4,9 @@ import type { FeedPin } from "@/src/api/feed";
 import { Avatar } from "@/src/components/atoms/Avatar/Avatar";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
 import { StatButton } from "@/src/components/atoms/StatButton/StatButton";
-import { EighthNotes, Ellipsis, MapPin, MessageSquare } from "@/src/components/atoms/Icon/icons";
+import { Ellipsis, MapPin, MessageSquare } from "@/src/components/atoms/Icon/icons";
 import { LikeButton } from "@/src/components/molecules/LikeButton/LikeButton";
-import { resizeCover } from "@/src/utils/cover";
+import { PlayableCover, type CoverPlayback } from "@/src/components/molecules/PlayableCover/PlayableCover";
 import { formatDistance } from "@/src/utils/format";
 import { profileHref } from "@/src/utils/routes";
 import styles from "./feedCard.module.css";
@@ -15,15 +15,24 @@ type FeedCardProps = {
     pin: FeedPin;
     position: number;
     setSize: number;
+    playback: CoverPlayback;
     eager?: boolean;
+    onTogglePlay?: () => void;
     onOpenComments?: () => void;
     onOpenOptions?: () => void;
 };
 
-export function FeedCard({ pin, position, setSize, eager = false, onOpenComments, onOpenOptions }: FeedCardProps) {
+export function FeedCard({
+    pin,
+    position,
+    setSize,
+    playback,
+    eager = false,
+    onTogglePlay,
+    onOpenComments,
+    onOpenOptions,
+}: FeedCardProps) {
     const titleId = useId();
-    const cover = pin.track.coverUrl;
-    const coverSmall = resizeCover(cover, 500);
 
     return (
         <article
@@ -39,28 +48,20 @@ export function FeedCard({ pin, position, setSize, eager = false, onOpenComments
                 </span>
             </Link>
 
-            <div className={styles.coverWrap}>
-                {cover && coverSmall ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- Deezer covers, sized with srcSet
-                    <img
-                        src={coverSmall}
-                        srcSet={`${coverSmall} 500w, ${cover} 1000w`}
-                        sizes="min(30rem, 100vw)"
-                        alt=""
-                        loading={eager ? "eager" : "lazy"}
-                        className={styles.cover}
-                    />
-                ) : (
-                    <div className={styles.coverPlaceholder}>
-                        <EighthNotes size={48} />
-                    </div>
-                )}
+            <PlayableCover
+                coverUrl={pin.track.coverUrl}
+                playback={playback}
+                onToggle={onTogglePlay}
+                sizes="min(30rem, 100vw)"
+                eager={eager}
+                className={styles.cover}
+            >
                 <span className={styles.distance}>
                     <MapPin size={14} aria-hidden="true" />
                     {formatDistance(pin.distanceM)}
                     <span className="sr-only"> away</span>
                 </span>
-            </div>
+            </PlayableCover>
 
             <hgroup className={styles.titleGroup}>
                 <h2 id={titleId} className={styles.title}>{pin.track.title}</h2>

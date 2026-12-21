@@ -1,0 +1,114 @@
+@layer components {
+    .root {
+        position: relative;
+        aspect-ratio: 1;
+        background: var(--neutral-900);
+    }
+
+    .cover,
+    .glow {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .glow {
+        z-index: var(--z-decor);
+        filter: blur(4rem);
+        opacity: 0.6;
+        pointer-events: none;
+        animation:
+            glow-breathe 1.6s ease-in-out infinite alternate,
+            glow-spin 16s linear infinite;
+        animation-play-state: paused;
+    }
+
+    .playing .glow {
+        animation-play-state: running;
+    }
+
+    @keyframes glow-breathe {
+        from { scale: 1;    opacity: 0.6; }
+        to   { scale: 1.15; opacity: 0.9; }
+    }
+
+    @keyframes glow-spin {
+        to { rotate: 360deg; }
+    }
+
+    .button {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    .button:focus-visible {
+        outline: 2px solid var(--accent-green-glow);
+        outline-offset: 4px;
+    }
+
+    .icon {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 0.5rem;
+        color: var(--foreground);
+        opacity: 0.85;
+        filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
+        transition: opacity 150ms ease-out, scale 150ms ease-out;
+    }
+
+    /* while playing, the pause icon only shows on hover or keyboard focus */
+    .icon[data-playback="playing"] {
+        opacity: 0;
+    }
+
+    @media (hover: hover) {
+        .button:hover .icon {
+            opacity: 1;
+            scale: 1.08;
+        }
+    }
+
+    .button:focus-visible .icon {
+        opacity: 1;
+    }
+
+    .hint {
+        font-size: 0.875rem;
+    }
+
+    .placeholder {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--neutral-600);
+    }
+
+    .overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .spin {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { rotate: 360deg; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .glow,
+        .spin {
+            animation: none;
+        }
+    }
+}
