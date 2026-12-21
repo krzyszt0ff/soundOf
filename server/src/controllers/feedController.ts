@@ -90,13 +90,23 @@ export async function getFeed(req: Request, res: Response) {
     }
 }
 
+// the client sends JSON as text/plain (a "simple request" with no CORS preflight)
+function parseJsonBody(body: unknown): unknown {
+    if (typeof body !== "string") return body;
+    try {
+        return JSON.parse(body);
+    } catch {
+        return null;
+    }
+}
+
 export async function markPinsSeen(req: Request, res: Response) {
     const viewerId = req.user?.id;
     if (!viewerId) {
         return res.status(401).json({ success: false, error: "Unauthorized!" });
     }
 
-    const result = markSeenSchema.safeParse(req.body);
+    const result = markSeenSchema.safeParse(parseJsonBody(req.body));
     if (!result.success) {
         return res.status(400).json({ success: false, error: z.flattenError(result.error) });
     }

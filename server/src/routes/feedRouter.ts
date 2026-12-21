@@ -11,6 +11,6 @@ router.get("/", getFeed);
 // marking pins as seen
 // INPUT (body): pin_ids
 // OUTPUT: 204 No Content OR success: false, error
-router.post("/seen", markPinsSeen);
+router.post("/seen", express.text(), markPinsSeen);
 
 export default router;
