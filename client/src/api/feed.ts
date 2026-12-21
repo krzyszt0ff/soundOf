@@ -51,3 +51,19 @@ export async function fetchFeed(query: FeedQuery, { limit, signal }: FetchFeedOp
         nextCursor: json.next_cursor,
     };
 }
+
+const SEEN_BATCH_LIMIT = 100; // same limit as markSeenSchema on the server
+
+export function markPinsSeen(pinIds: string[]): void {
+    for (let i = 0; i < pinIds.length; i += SEEN_BATCH_LIMIT) {
+        void fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/feed/seen`, {
+            method: "POST",
+            credentials: "include",
+            keepalive: true,
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify({ pin_ids: pinIds.slice(i, i + SEEN_BATCH_LIMIT) }),
+        }).catch(() => {
+            // best effort: a lost batch only means these pins may show up again later
+        });
+    }
+}

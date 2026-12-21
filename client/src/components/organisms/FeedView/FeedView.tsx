@@ -6,6 +6,7 @@ import { Button } from "@/src/components/atoms/Button/Button";
 import { useFeed } from "@/src/hooks/useFeed";
 import { FeedCard } from "./FeedCard";
 import { useFeedPlayer } from "@/src/hooks/useFeedPlayer";
+import { useSeenTracker } from "@/src/hooks/useSeenTracker";
 import styles from "./feedView.module.css";
 
 const ACTIVE_RATIO = 0.6; // a slide is active when 60% of it is visible
@@ -29,6 +30,7 @@ export function FeedView() {
     const activePinId = resolveActivePin(pins, activeSlide);
     const activePin = pins.find((p) => p.id === activePinId) ?? null;
     const player = useFeedPlayer(activePin);
+    useSeenTracker(activePinId);
     const showEnd = pins.length === 0 || status === "error" || !hasMore;
 
     const onSlideActive = useEffectEvent((slideId: string) => {
