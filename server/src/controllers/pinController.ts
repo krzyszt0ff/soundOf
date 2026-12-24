@@ -2,14 +2,15 @@ import { Request, Response } from "express";
 import * as z from 'zod';
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
-import { createPinSchema, nearbyPinSchema, pinIdSchema, pinCommentSchema, commentParamsSchema, boundsPinSchema } from "../schemas/pinSchemas.js";
+import { createPinSchema, nearbyPinSchema, pinIdSchema, pinCommentSchema, commentParamsSchema, boundsPinSchema, reportPinSchema } from "../schemas/pinSchemas.js";
 import { ensureTrackFromDeezer } from "../services/trackService.js";
 import { DeezerError } from "../services/deezerService.js";
 import { paginationQuerySchema, profileIdSchema } from "../schemas/profileSchemas.js";
 import { canViewPin, visiblePinsSql, visiblePinsWhere } from "../services/pinVisibility.js";
 import { PIN_SORTS, userPinsQuerySchema } from "../schemas/pinSchemas.js";
+import { dismissPinFor } from "../services/pinViews.js";
 
-const pinSelect = {
+export const pinSelect = {
     id: true,
     lat: true,
     lon: true,
@@ -229,6 +230,50 @@ export async function unlikePin(req: Request, res: Response) {
 
     } catch (err) {
         console.error("Unlike pin error:", err);
+        return res.status(500).json({ success: false, error: "Database error occurred" });
+    }
+}
+
+export async function reportPin(req: Request, res: Response) {
+    const viewerId = req.user?.id;
+    if (!viewerId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
+    const params = pinIdSchema.safeParse(req.params);
+    if (!params.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(params.error) });
+    }
+
+    const body = reportPinSchema.safeParse(req.body);
+    if (!body.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(body.error) });
+    }
+
+    const { id: pinId } = params.data;
+    const { reason, details } = body.data;
+
+    try {
+        if (!(await canViewPin(pinId, viewerId))) {
+            return res.status(404).json({ success: false, error: "Pin not found" });
+        }
+
+        // save the report and hide the pin for the reporter, all or nothing
+        await prisma.$transaction([
+            prisma.pinReport.upsert({
+                where: { pin_id_reporter_id: { pin_id: pinId, reporter_id: viewerId } },
+                create: { pin_id: pinId, reporter_id: viewerId, reason, details },
+                update: { reason, details, created_at: new Date() },
+            }),
+            dismissPinFor(viewerId, pinId),
+        ]);
+
+        return res.status(201).json({ success: true });
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+            return res.status(404).json({ success: false, error: "Pin not found" });
+        }
+        console.error("Report pin error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }

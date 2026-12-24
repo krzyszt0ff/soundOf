@@ -1,0 +1,115 @@
+@layer components {
+    .card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 1rem;
+        text-align: center;
+        --reserved: 18rem; /* height of everything on the card except the cover */
+        --cover-size: min(100cqi - 2rem, 100cqb - var(--reserved), 30rem);
+    }
+
+    .card:has(.description) {
+        --reserved: 21.5rem;
+    }
+
+    .author {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--foreground-muted);
+    }
+
+    .avatar {
+        width: 1.75rem;
+    }
+
+    .username {
+        color: var(--foreground);
+        transition: color 150ms;
+    }
+
+    @media (hover: hover) {
+        .author:hover .username {
+            color: var(--accent-green-glow);
+        }
+    }
+
+    .author:focus-visible {
+        outline: 2px solid var(--accent-green-glow);
+        outline-offset: 4px;
+    }
+
+    /* the slide is a size container: cqi = its width, cqb = its height */
+    .cover {
+        flex-shrink: 0;
+        width: var(--cover-size);
+    }
+
+    .distance {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        color: var(--foreground);
+        background: color-mix(in srgb, var(--background) 70%, transparent);
+    }
+
+    .titleGroup {
+        display: grid;
+        gap: 0.25rem;
+        max-width: 100%;
+    }
+
+    .title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        line-clamp: 2;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        font-size: 1.75rem;
+        line-height: 1.2;
+        color: var(--foreground);
+        overflow-wrap: anywhere;
+    }
+
+    .artists {
+        font-size: 0.875rem;
+        color: var(--accent-green-core);
+    }
+
+    .stats {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 2.5rem;
+    }
+
+    .stats .more {
+        width: auto;
+        height: auto;
+        color: var(--foreground);
+    }
+
+    .description {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        line-clamp: 2;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        max-width: var(--cover-size);
+        font-size: 0.875rem;
+        line-height: 1.4;
+        color: var(--foreground-muted);
+        overflow-wrap: anywhere;
+        text-wrap: pretty;
+    }
+}

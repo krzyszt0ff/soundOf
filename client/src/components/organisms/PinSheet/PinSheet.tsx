@@ -8,8 +8,9 @@ import { usePinComments } from "@/src/hooks/usePinComments";
 import { usePinDetails } from "@/src/hooks/usePinDetails";
 import { formatDate } from "@/src/utils/format";
 import { profileHref } from "@/src/utils/routes";
-import { CommentsPanel } from "./CommentsPanel";
-import { LikeButton } from "./LikeButton";
+import { CommentsPanel } from "../CommentsPanel/CommentsPanel";
+import { LikeButton } from "@/src/components/molecules/LikeButton/LikeButton";
+import { StatButton } from "@/src/components/atoms/StatButton/StatButton";
 import { useAudioPreview, type PreviewStatus } from "@/src/hooks/useAudioPreview";
 import styles from "./pinSheet.module.css";
 
@@ -164,16 +165,14 @@ function PinDetailsView({ pin, titleId }: { pin: PinDetails; titleId: string }) 
                         initialLiked={pin.likedByMe}
                         initialCount={pin.likeCount}
                     />
-                    <button
-                        type="button"
-                        className={clsx(styles.stat, showComments && styles.statActive)}
+                    <StatButton
+                        icon={<MessageSquare size={22} />}
+                        label="Comments"
+                        count={commentCount}
+                        active={showComments}
                         aria-pressed={showComments}
                         onClick={() => setView((v) => (v === "comments" ? "info" : "comments"))}
-                    >
-                        <MessageSquare size={22} />
-                        <span className="sr-only">Comments</span>
-                        <span>{commentCount}</span>
-                    </button>
+                    />
                 </div>
             </div>
 
@@ -185,6 +184,7 @@ function PinDetailsView({ pin, titleId }: { pin: PinDetails; titleId: string }) 
                             comments={comments.comments}
                             onAdd={comments.add}
                             onRemove={comments.remove}
+                            className={styles.comment}
                         />
                     ) : (
                         <PinInfo pin={pin} />

@@ -19,6 +19,8 @@ model Pin {
     user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
     likes PinLike[]
     comments PinComment[]
+    views PinView[]
+    reports PinReport[]
 
     @@index([user_id, publish_date(sort: Desc)])
 }
@@ -44,4 +46,39 @@ model PinComment {
     user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
     @@index([pin_id, publish_date])
+}
+
+model PinView {
+    user_id String
+    pin_id String
+    seen_at DateTime @default(now())
+    dismissed Boolean  @default(false) // "not interested": never show again in the feed
+
+
+    user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+    pin Pin @relation(fields: [pin_id], references: [id], onDelete: Cascade)
+
+    @@id([user_id, pin_id])
+}
+
+enum ReportReason {
+    spam
+    offensive
+    harassment
+    explicit
+    other
+}
+
+model PinReport {
+    id          String       @id @default(uuid())
+    pin_id      String
+    reporter_id String
+    reason      ReportReason
+    details     String?
+    created_at  DateTime     @default(now())
+
+    pin      Pin         @relation(fields: [pin_id], references: [id], onDelete: Cascade)
+    reporter UserProfile @relation(fields: [reporter_id], references: [id], onDelete: Cascade)
+
+    @@unique([pin_id, reporter_id]) // one report per user per pin
 }

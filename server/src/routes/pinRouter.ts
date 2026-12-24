@@ -1,6 +1,6 @@
 import express from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, getPinsInBounds, likePin, unlikePin, viewPinComments, getPin } from "../controllers/pinController.js";
+import { commentPin, createPin, deleteComment, deletePin, getNearbyPins, getPinsInBounds, likePin, unlikePin, viewPinComments, getPin, reportPin } from "../controllers/pinController.js";
 
 const router = express.Router();
 
@@ -53,5 +53,10 @@ router.get("/in-bounds", requireAuth, getPinsInBounds);
 // INPUT (params): id
 // OUTPUT: success: true, pin (+ liked_by_me) OR success: false, error
 router.get("/:id", requireAuth, getPin);
+
+// reporting a pin (logged-in users only); also hides it from the reporter's feed
+// INPUT: (params) id, (body) reason, details (optional)
+// OUTPUT: success: true OR success: false, error
+router.post("/:id/report", requireAuth, reportPin);
 
 export default router;

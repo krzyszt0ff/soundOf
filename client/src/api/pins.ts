@@ -132,7 +132,7 @@ export type PinDetails = {
     likedByMe: boolean;
 };
 
-type ServerPinDetails = {
+export type ServerPinDetails = {
     id: string;
     lat: number;
     lon: number;
@@ -162,7 +162,7 @@ export class PinNotFoundError extends Error {
     }
 }
 
-function toPinDetails(p: ServerPinDetails): PinDetails {
+export function toPinDetails(p: ServerPinDetails): PinDetails {
     return {
         id: p.id,
         lat: p.lat,
@@ -251,4 +251,21 @@ export function toPinSummary(p: ServerPinSummary): PinSummary {
         lat: p.lat,
         lon: p.lon,
     };
+}
+
+export const REPORT_REASONS = ["spam", "offensive", "harassment", "explicit", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export async function reportPin(pinId: string, reason: ReportReason, details: string): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/${encodeURIComponent(pinId)}/report`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reason, details }),
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
 }

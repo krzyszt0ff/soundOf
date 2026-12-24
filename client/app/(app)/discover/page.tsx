@@ -1,7 +1,5 @@
-export default async function Discover () {
-    return (
-        <div>
-            Hejka, tu mozesz odkryc se piosenki
-        </div>
-    );
+import { FeedView } from "@/src/components/organisms/FeedView/FeedView";
+
+export default function Discover() {
+    return <FeedView />;
 }

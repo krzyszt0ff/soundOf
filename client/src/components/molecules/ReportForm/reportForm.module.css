@@ -1,0 +1,61 @@
+@layer components {
+    .form {
+        display: grid;
+        gap: 1rem;
+        padding-block: 0.5rem 1rem;
+    }
+
+    .reasons {
+        display: grid;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+        border: none;
+    }
+
+    .legend {
+        margin-bottom: 0.5rem;
+        color: var(--foreground);
+    }
+
+    .reason {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        color: var(--foreground-muted);
+        cursor: pointer;
+        transition: color 150ms;
+    }
+
+    .reason:has(:checked) {
+        color: var(--foreground);
+    }
+
+    .reason input {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--accent-green-core);
+    }
+
+    .details {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .label {
+        font-size: 0.875rem;
+        color: var(--foreground-muted);
+    }
+
+    .error {
+        font-size: 0.75rem;
+        color: var(--accent-red);
+    }
+
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+}

@@ -1,0 +1,38 @@
+@layer components {
+    .stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0;
+        color: var(--foreground);
+        font: inherit;
+        cursor: pointer;
+        transition: color 150ms;
+    }
+
+    .stacked {
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+    }
+
+    .active {
+        color: var(--accent-green-core);
+    }
+
+    @media (hover: hover) {
+        .stat:not(.active, :disabled):hover {
+            color: var(--accent-green-glow);
+        }
+    }
+
+    .stat:focus-visible {
+        outline: 2px solid var(--accent-green-glow);
+        outline-offset: 4px;
+    }
+
+    .stat:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}

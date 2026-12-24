@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import clsx from "clsx";
 import type { PinComment } from "@/src/api/comments";
 import { Avatar } from "@/src/components/atoms/Avatar/Avatar";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
@@ -10,7 +11,7 @@ import { SendHorizontal, Trash2 } from "@/src/components/atoms/Icon/icons";
 import type { CommentsStatus } from "@/src/hooks/usePinComments";
 import { formatDate } from "@/src/utils/format";
 import { profileHref } from "@/src/utils/routes";
-import styles from "./pinSheet.module.css";
+import styles from "./commentsPanel.module.css";
 
 const COMMENT_MAX = 500;
 
@@ -31,9 +32,18 @@ type CommentsPanelProps = {
     comments: PinComment[];
     onAdd: (text: string) => Promise<string | null>;
     onRemove: (commentId: string) => Promise<boolean>;
+    formPosition?: "top" | "bottom";
+    className?: string;
 };
 
-export function CommentsPanel({ status, comments, onAdd, onRemove }: CommentsPanelProps) {
+export function CommentsPanel({
+    status,
+    comments,
+    onAdd,
+    onRemove,
+    formPosition = "top",
+    className,
+}: CommentsPanelProps) {
     const [text, setText] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [order, setOrder] = useState<SortOrder>("oldest");
@@ -75,8 +85,8 @@ export function CommentsPanel({ status, comments, onAdd, onRemove }: CommentsPan
         });
     }
 
-    return (
-        <section className={styles.comments} aria-label="Comments">
+    const composer = (
+        <>
             <form className={styles.commentForm} onSubmit={handleSubmit}>
                 <label htmlFor={inputId} className="sr-only">Write a comment</label>
                 <Input
@@ -96,6 +106,12 @@ export function CommentsPanel({ status, comments, onAdd, onRemove }: CommentsPan
                 />
             </form>
             {error && <p role="alert" className={styles.commentError}>{error}</p>}
+        </>
+    );
+
+    return (
+        <section className={clsx(styles.comments, className)} aria-label="Comments">
+            {formPosition === "top" && composer}
 
             {comments.length > 1 && (
                 <div className={styles.commentToolbar}>
@@ -129,6 +145,8 @@ export function CommentsPanel({ status, comments, onAdd, onRemove }: CommentsPan
                     ))}
                 </ul>
             )}
+
+            {formPosition === "bottom" && composer}
         </section>
     );
 }
