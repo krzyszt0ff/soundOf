@@ -2,7 +2,6 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
 import {
     clearNotifications,
     fetchNotifications,

@@ -51,13 +51,25 @@
     container-type: inline-size;
 }
 
-.close {
+.topBar {
     position: sticky;
     top: 0;
     z-index: 1;
     flex-shrink: 0;
-    align-self: center;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+}
+
+.topBar .close {
+    grid-column: 2;
     color: var(--accent-green-core);
+}
+
+.topBar .menu {
+    grid-column: 3;
+    justify-self: end;
+    margin-right: 0.5rem;
 }
 
 /* Phone View (default) */
@@ -88,86 +100,9 @@
 }
 
 /* Cover and title */
-.coverWrap {
-    position: relative;
+
+.coverBox {
     width: min(16rem, 60vw);
-    aspect-ratio: 1;
-}
-
-.cover,
-.coverGlow {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.coverGlow {
-    z-index: var(--z-decor);
-    filter: blur(4rem);
-    opacity: 0.6;
-    pointer-events: none;
-    animation:
-        glow-breathe 1.6s ease-in-out infinite alternate,
-        glow-spin 16s linear infinite;
-    animation-play-state: paused;
-}
-
-.playing .coverGlow {
-    animation-play-state: running;
-}
-
-@keyframes glow-breathe {
-    from { scale: 1;    opacity: 0.6; }
-    to   { scale: 1.15; opacity: 0.9; }
-}
-
-@keyframes glow-spin {
-    to { rotate: 360deg; }
-}
-
-.coverButton {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    cursor: pointer;
-}
-
-.coverButton:focus-visible {
-    outline: 2px solid var(--accent-green-glow);
-    outline-offset: 4px;
-}
-
-.coverIcon {
-    position: relative;
-    display: grid;
-    color: var(--foreground);
-    opacity: 0.85;
-    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
-    transition: opacity 150ms ease-out, scale 150ms ease-out;
-}
-
-.coverButton:hover .coverIcon {
-    opacity: 1;
-    scale: 1.08;
-}
-
-.spin {
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    to { rotate: 360deg; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .coverGlow,
-    .spin {
-        animation: none;
-    }
 }
 
 .titleGroup {
@@ -189,6 +124,14 @@
 .album {
     font-size: 0.875rem;
     color: var(--foreground-muted);
+}
+
+.reportDone {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding-block: 0.5rem 1rem;
+    text-align: center;
 }
 
 /* Likes and commenst */
@@ -301,3 +244,4 @@
         animation: none;
     }
 }
+

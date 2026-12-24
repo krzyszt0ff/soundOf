@@ -3,7 +3,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import type { PinDetails } from "@/src/api/pins";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
-import { ChevronDown, MessageSquare, CircleAlert, LoaderCircle, Pause, Play } from "@/src/components/atoms/Icon/icons";
+import { ChevronDown, ExternalLink, Flag, MessageSquare, User } from "@/src/components/atoms/Icon/icons";
 import { usePinComments } from "@/src/hooks/usePinComments";
 import { usePinDetails } from "@/src/hooks/usePinDetails";
 import { formatDate } from "@/src/utils/format";
@@ -12,6 +12,12 @@ import { CommentsPanel } from "../CommentsPanel/CommentsPanel";
 import { LikeButton } from "@/src/components/molecules/LikeButton/LikeButton";
 import { StatButton } from "@/src/components/atoms/StatButton/StatButton";
 import { useAudioPreview, type PreviewStatus } from "@/src/hooks/useAudioPreview";
+import { Button } from "@/src/components/atoms/Button/Button";
+import { BottomSheet } from "@/src/components/molecules/BottomSheet/BottomSheet";
+import { Menu, type MenuItem } from "@/src/components/molecules/Menu/Menu";
+import { PlayableCover } from "@/src/components/molecules/PlayableCover/PlayableCover";
+import { ReportForm } from "@/src/components/molecules/ReportForm/ReportForm";
+import { streamingLinks } from "@/src/utils/streaming";
 import styles from "./pinSheet.module.css";
 
 type PinSheetProps = {
@@ -27,6 +33,7 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: 
     const titleId = useId();
     const closeRef = useRef<HTMLButtonElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
+    const [report, setReport] = useState({ open: false, key: 0 });
 
     useEffect(() => {
         const previous = document.activeElement as HTMLElement | null;
@@ -37,7 +44,8 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: 
     useEffect(() => {
         if (closing) return;
         function handleKeyDown(e: KeyboardEvent) {
-            if (e.key === "Escape") onClose();
+            if (e.key !== "Escape" || document.querySelector(":modal, :popover-open")) return;
+            onClose();
         }
         document.addEventListener("keydown", handleKeyDown);
         return () => document.removeEventListener("keydown", handleKeyDown);
@@ -70,13 +78,18 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: 
             aria-label={ready ? undefined : "Pin details"}
         >
             <div className={styles.scroller}>
-                <IconButton
-                    ref={closeRef}
-                    label="Close details"
-                    icon={<ChevronDown size={24} />}
-                    onClick={onClose}
-                    className={styles.close}
-                />
+                <div className={styles.topBar}>
+                    <IconButton
+                        ref={closeRef}
+                        label="Close details"
+                        icon={<ChevronDown size={24} />}
+                        onClick={onClose}
+                        className={styles.close}
+                    />
+                    {state.status === "ready" && (
+                        <PinMenu pin={state.pin} onReport={() => setReport((r) => ({ open: true, key: r.key + 1 }))} />
+                    )}
+                </div>
 
                 {state.status === "loading" && <p className={styles.message}>Loading…</p>}
                 {state.status === "notFound" && (
@@ -85,28 +98,22 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: 
                 {state.status === "error" && <p className={styles.message}>Couldn&apos;t load this pin.</p>}
                 {state.status === "ready" && <PinDetailsView pin={state.pin} titleId={titleId} />}
             </div>
+
+            <BottomSheet
+                open={report.open}
+                onClose={() => setReport((r) => (r.open ? { ...r, open: false } : r))}
+                label="Report pin"
+            >
+                {state.status === "ready" && (
+                    <PinReport
+                        key={report.key}
+                        pinId={state.pin.id}
+                        onDone={() => setReport((r) => ({ ...r, open: false }))}
+                    />
+                )}
+            </BottomSheet>
         </section>
     );
-}
-
-function previewLabel(status: PreviewStatus): string {
-    switch (status) {
-        case "idle":
-        case "paused":  return "Play preview";
-        case "loading": return "Loading preview…";
-        case "playing": return "Pause preview";
-        case "error":   return "Preview unavailable, tap to retry";
-    }
-}
-
-function PreviewIcon({ status }: { status: PreviewStatus }) {
-    switch (status) {
-        case "idle":
-        case "paused":  return <Play size={56} fill="currentColor" />;
-        case "loading": return <LoaderCircle size={56} className={styles.spin} />;
-        case "playing": return <Pause size={56} fill="currentColor" />;
-        case "error":   return <CircleAlert size={56} />;
-    }
 }
 
 type SheetView = "info" | "comments";
@@ -123,34 +130,13 @@ function PinDetailsView({ pin, titleId }: { pin: PinDetails; titleId: string }) 
     return (
         <div className={styles.content}>
             <div className={styles.main}>
-                <div className={clsx(styles.coverWrap, preview.status === "playing" && styles.playing)}>
-                    {pin.track.coverUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={pin.track.coverUrl} alt="" aria-hidden="true" className={styles.coverGlow} />
-                    )}
-
-                    {canPlay ? (
-                        <button
-                            type="button"
-                            className={styles.coverButton}
-                            onClick={preview.toggle}
-                            aria-label={previewLabel(preview.status)}
-                        >
-                            {pin.track.coverUrl && (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={pin.track.coverUrl} alt="" className={styles.cover} />
-                            )}
-                            <span className={styles.coverIcon} aria-hidden="true">
-                                <PreviewIcon status={preview.status} />
-                            </span>
-                        </button>
-                    ) : (
-                        pin.track.coverUrl && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={pin.track.coverUrl} alt="" className={styles.cover} />
-                        )
-                    )}
-                </div>
+                <PlayableCover
+                    coverUrl={pin.track.coverUrl}
+                    playback={preview.status}
+                    onToggle={canPlay ? preview.toggle : undefined}
+                    sizes="(width >= 768px) 20rem, min(16rem, 60vw)"
+                    className={styles.coverBox}
+                />
 
                 <hgroup className={styles.titleGroup}>
                     <h2 id={titleId} className={styles.title}>{pin.track.title}</h2>
@@ -216,4 +202,36 @@ function PinInfo({ pin }: { pin: PinDetails }) {
             <hr className={styles.divider} />
         </div>
     );
+}
+
+function PinMenu({ pin, onReport }: { pin: PinDetails; onReport: () => void }) {
+    const items: MenuItem[] = [
+        { label: "View profile", href: profileHref(pin.author.username), icon: <User size={18} /> },
+        ...streamingLinks(pin.track).map((link) => ({
+            label: `Listen on ${link.label}`,
+            href: link.href,
+            external: true,
+            icon: <ExternalLink size={18} />,
+        })),
+        { label: "Report", onSelect: onReport, icon: <Flag size={18} />, tone: "danger" },
+    ];
+
+    return <Menu label="Pin options" items={items} className={styles.menu} />;
+}
+
+function PinReport({ pinId, onDone }: { pinId: string; onDone: () => void }) {
+    const [sent, setSent] = useState(false);
+
+    if (sent) {
+        return (
+            <div className={styles.reportDone}>
+                <p>Thanks for letting us know. This pin won&apos;t show up in your feed anymore.</p>
+                <Button size="sm" variant="secondary" onClick={onDone}>
+                    done
+                </Button>
+            </div>
+        );
+    }
+
+    return <ReportForm pinId={pinId} onCancel={onDone} onReported={() => setSent(true)} />;
 }

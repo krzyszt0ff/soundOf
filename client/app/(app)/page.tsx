@@ -1,14 +1,15 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import Hub from "./hub/page";
+import { MapLoader } from "@/src/components/organisms/Map/MapLoader";
+import { PageTransition } from "@/src/components/atoms/PageTransition/PageTransition";
+import styles from "./home.module.css";
 
-export default async function Home() {
-  const session = (await cookies()).get("token");
-  if (!session) {
-    redirect("/auth");
-  }
-
-  return (
-    <Hub/>
-  )
+export default function Home() {
+    return (
+        <PageTransition>
+            <div className={styles.main}>
+                <div className={styles.mapPage}>
+                    <MapLoader />
+                </div>
+            </div>
+        </PageTransition>
+    );
 }
