@@ -59,3 +59,8 @@
         }
     }
 }
+
+.unread circle {
+    fill: var(--accent-green-core);
+    stroke: var(--accent-green-core);
+}
