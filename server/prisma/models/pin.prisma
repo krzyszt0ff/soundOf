@@ -21,6 +21,7 @@ model Pin {
     comments PinComment[]
     views PinView[]
     reports PinReport[]
+    notifications Notification[]
 
     @@index([user_id, publish_date(sort: Desc)])
 }
@@ -44,6 +45,7 @@ model PinComment {
 
     pin Pin @relation(fields: [pin_id], references: [id], onDelete: Cascade)
     user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+    notifications Notification[]
 
     @@index([pin_id, publish_date])
 }

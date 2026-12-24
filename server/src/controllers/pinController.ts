@@ -9,6 +9,7 @@ import { paginationQuerySchema, profileIdSchema } from "../schemas/profileSchema
 import { canViewPin, visiblePinsSql, visiblePinsWhere } from "../services/pinVisibility.js";
 import { PIN_SORTS, userPinsQuerySchema } from "../schemas/pinSchemas.js";
 import { dismissPinFor } from "../services/pinViews.js";
+import { notifyComment, notifyFriendsAboutPin, notifyLike, retractLike } from "../services/notifications.js";
 
 export const pinSelect = {
     id: true,
@@ -98,6 +99,8 @@ export async function createPin(req: Request, res: Response) {
             },
             select: pinSelect,
         });
+
+        await notifyFriendsAboutPin(userId, pin.id, visibility);
 
         return res.status(201).json({ success: true, pin });
     } catch (err) {
@@ -195,6 +198,9 @@ export async function likePin(req: Request, res: Response) {
             create: { user_id: userId, pin_id: pinId },
             update: {},
         });
+
+        await notifyLike(userId, pinId);
+
         return res.status(201).json({ success: true, pinLike });
 
     } catch (err) {
@@ -226,6 +232,9 @@ export async function unlikePin(req: Request, res: Response) {
         const pinLike = await prisma.pinLike.deleteMany({
             where: { user_id: userId, pin_id: pinId },
         });
+
+        await retractLike(userId, pinId);
+
         return res.status(204).send();
 
     } catch (err) {
@@ -305,6 +314,8 @@ export async function commentPin(req: Request, res: Response) {
             data: { pin_id: pinId, user_id: userId, comment: body.data.comment },
             select: commentSelect,
         });
+
+        await notifyComment(userId, pinId, created.id);
 
         return res.status(201).json({ success: true, comment: toCommentResponse(created, userId, isAdmin) });
     } catch (err) {
