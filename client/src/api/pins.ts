@@ -36,12 +36,15 @@ type PinsResponse = {
     }[];
 };
 
-export async function fetchPinsInBounds(bounds: Bounds, signal?: AbortSignal): Promise<MapPinData[]> {
+export type PinScope = "all" | "friends" | "mine";
+
+export async function fetchPinsInBounds(bounds: Bounds, scope: PinScope, signal?: AbortSignal): Promise<MapPinData[]> {
     const params = new URLSearchParams({
         minLat: bounds.minLat.toFixed(6),
         minLon: bounds.minLon.toFixed(6),
         maxLat: bounds.maxLat.toFixed(6),
         maxLon: bounds.maxLon.toFixed(6),
+        scope,
     });
 
     const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/in-bounds?${params}`, {

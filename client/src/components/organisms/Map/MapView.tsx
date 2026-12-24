@@ -6,17 +6,19 @@ import { MapContainer } from "react-leaflet";
 import type { LatLngTuple, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Button } from "@/src/components/atoms/Button/Button";
+import { Globe, User, Users } from "@/src/components/atoms/Icon/icons";
+import { SegmentedControl, type SegmentOption } from "@/src/components/molecules/SegmentedControl/SegmentedControl";
 import { PinSheet } from "@/src/components/organisms/PinSheet/PinSheet";
 import { DEFAULT_CENTER, USER_ZOOM } from "@/src/config/map";
 import { useGeolocation, type GeoState } from "@/src/hooks/useGeolocation";
 import { parseCoord } from "@/src/utils/coords";
+import { pinQuery } from "@/src/utils/routes";
+import type { MapPinData, PinScope } from "@/src/api/pins";
 import { DarkTiles } from "./DarkTiles";
 import { LocateButton } from "./LocateButton";
 import { PinsLayer } from "./PinsLayer";
-import { UserLocationLayer } from "./UserLocationLayer";
-import { pinQuery } from "@/src/utils/routes";
-import type { MapPinData } from "@/src/api/pins";
 import { SheetFocus } from "./SheetFocus";
+import { UserLocationLayer } from "./UserLocationLayer";
 import styles from "./map.module.css";
 
 type MapFocus = {
@@ -29,6 +31,14 @@ type Viewport = {
     zoom: number;
     follow: boolean;
 };
+
+const SCOPE_OPTIONS: SegmentOption<PinScope>[] = [
+    { value: "all", label: "All pins", icon: <Globe size={20} /> },
+    { value: "friends", label: "Friends' pins", icon: <Users size={20} /> },
+    { value: "mine", label: "My pins", icon: <User size={20} /> },
+];
+
+let rememberedScope: PinScope = "all";
 
 function readCenter(params: ReadonlyURLSearchParams): LatLngTuple | null {
     const lat = parseCoord(params.get("lat"), 90);
@@ -48,7 +58,7 @@ function initialViewport(params: ReadonlyURLSearchParams, focus: MapFocus | null
 
     const linkedCenter = params.get("pin") ? readCenter(params) : null;
     if (linkedCenter) return { center: linkedCenter, zoom: 16, follow: false };
-    
+
     if (geo.status === "ready") {
         return { center: [geo.position.lat, geo.position.lng], zoom: USER_ZOOM, follow: true };
     }
@@ -64,6 +74,7 @@ export default function MapView() {
     const [focus] = useState(() => readFocus(searchParams));
     const [viewport] = useState(() => initialViewport(searchParams, focus, geo));
     const [following, setFollowing] = useState(viewport.follow);
+    const [scope, setScope] = useState<PinScope>(() => rememberedScope);
     const mapRef = useRef<LeafletMap | null>(null);
     const sheetPushedRef = useRef(false);
 
@@ -83,9 +94,15 @@ export default function MapView() {
         if (focus) window.history.replaceState(null, "", window.location.pathname);
     }, [focus]);
 
+    function changeScope(next: PinScope) {
+        rememberedScope = next;
+        setScope(next);
+    }
+
     function openPinSheet(pin: MapPinData) {
         const url = `?${pinQuery(pin)}`;
         if (sheetPinId) {
+            // hopping between pins swaps the current history entry, so one Back (or close) ends the whole sheet
             window.history.replaceState(null, "", url);
         } else {
             sheetPushedRef.current = true;
@@ -128,9 +145,23 @@ export default function MapView() {
                     />
                 )}
                 <DarkTiles />
-                <PinsLayer focusPinId={focus?.pinId ?? null} onExpandPin={openPinSheet} />
+                <PinsLayer
+                    focusPinId={focus?.pinId ?? null}
+                    selectedPinId={sheetPinId}
+                    scope={scope}
+                    onExpandPin={openPinSheet}
+                />
                 <UserLocationLayer geo={geo} follow={following} onDetach={() => setFollowing(false)} />
             </MapContainer>
+
+            <SegmentedControl
+                legend="Show pins"
+                options={SCOPE_OPTIONS}
+                value={scope}
+                onChange={changeScope}
+                variant="icons"
+                className={styles.mapFilter}
+            />
 
             <LocateButton geo={geo} following={following} onFollow={() => setFollowing(true)} />
 
