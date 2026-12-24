@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { deleteAccount } from "@/src/api/auth";
@@ -39,8 +39,11 @@ export function EditProfileForm({ initial }: EditProfileFormProps) {
     const [isSaving, startSaving] = useTransition();
 
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const [password, setPassword] = useState("");
+    const [passwordError, setPasswordError] = useState<string | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [isDeleting, startDeleting] = useTransition();
+    const passwordRef = useRef<HTMLInputElement>(null);
 
     const bioId = useId();
     const bioCounterId = useId();
@@ -50,6 +53,11 @@ export function EditProfileForm({ initial }: EditProfileFormProps) {
         username !== initial.username ||
         bio !== initial.bio ||
         avatar.kind !== "keep";
+
+    // the dialog opens in its own (child) effect, which runs before this one, so the field is ready to focus
+    useEffect(() => {
+        if (confirmOpen) passwordRef.current?.focus();
+    }, [confirmOpen]);
 
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -87,10 +95,15 @@ export function EditProfileForm({ initial }: EditProfileFormProps) {
     }
 
     function handleDelete() {
+        if (!password || isDeleting) return;
         setDeleteError(null);
+        setPasswordError(null);
+
         startDeleting(async () => {
-            if (!(await deleteAccount())) {
-                setDeleteError("Couldn't delete your account. Try again.");
+            const result = await deleteAccount(password);
+            if (!result.ok) {
+                setDeleteError(result.error);
+                setPasswordError(result.passwordError ?? null);
                 return;
             }
 
@@ -99,6 +112,13 @@ export function EditProfileForm({ initial }: EditProfileFormProps) {
                 router.refresh();
             });
         });
+    }
+
+    function closeConfirm() {
+        setConfirmOpen(false);
+        setPassword("");
+        setPasswordError(null);
+        setDeleteError(null);
     }
 
     return (
@@ -176,13 +196,25 @@ export function EditProfileForm({ initial }: EditProfileFormProps) {
             <ConfirmDialog
                 open={confirmOpen}
                 title="Are you sure you want to delete your account?"
-                description="You cannot undo this action."
+                description="You cannot undo this action. Enter your password to confirm."
                 confirmLabel={isDeleting ? "Deleting…" : "Delete my account"}
+                confirmDisabled={!password}
                 pending={isDeleting}
                 error={deleteError}
                 onConfirm={handleDelete}
-                onCancel={() => setConfirmOpen(false)}
-            />
+                onCancel={closeConfirm}
+            >
+                <Field
+                    ref={passwordRef}
+                    label="Password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    error={passwordError ?? undefined}
+                    disabled={isDeleting}
+                />
+            </ConfirmDialog>
         </>
     );
 }

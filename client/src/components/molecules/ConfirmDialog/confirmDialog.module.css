@@ -1,4 +1,9 @@
 @layer components {
+  .body {
+    margin-top: 1rem;
+    text-align: left;
+  }
+
   .dialog {
     --dialog-accent: var(--accent-green-core);
 

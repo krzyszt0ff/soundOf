@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import clsx from "clsx";
 import type { PinDetails } from "@/src/api/pins";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
 import { ChevronDown, ExternalLink, Flag, MessageSquare, User } from "@/src/components/atoms/Icon/icons";
@@ -11,7 +10,7 @@ import { profileHref } from "@/src/utils/routes";
 import { CommentsPanel } from "../CommentsPanel/CommentsPanel";
 import { LikeButton } from "@/src/components/molecules/LikeButton/LikeButton";
 import { StatButton } from "@/src/components/atoms/StatButton/StatButton";
-import { useAudioPreview, type PreviewStatus } from "@/src/hooks/useAudioPreview";
+import { useAudioPreview } from "@/src/hooks/useAudioPreview";
 import { Button } from "@/src/components/atoms/Button/Button";
 import { BottomSheet } from "@/src/components/molecules/BottomSheet/BottomSheet";
 import { Menu, type MenuItem } from "@/src/components/molecules/Menu/Menu";

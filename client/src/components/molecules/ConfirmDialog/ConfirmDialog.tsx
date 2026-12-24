@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Button } from "@/src/components/atoms/Button/Button";
 import styles from "./confirmDialog.module.css";
 
@@ -12,7 +12,9 @@ type ConfirmDialogProps = {
     cancelLabel?: string;
     tone?: "default" | "danger";
     pending?: boolean;
+    confirmDisabled?: boolean;
     error?: string | null;
+    children?: ReactNode;
     onConfirm: () => void;
     onCancel: () => void;
 };
@@ -28,6 +30,8 @@ export function ConfirmDialog({
     error,
     onConfirm,
     onCancel,
+    confirmDisabled = false,
+    children
 }: ConfirmDialogProps) {
     const ref = useRef<HTMLDialogElement>(null);
     const titleId = useId();
@@ -52,22 +56,30 @@ export function ConfirmDialog({
             }}
             onClose={onCancel}
         >
-            <h2 id={titleId} className={styles.title}>{title}</h2>
-            {description && <p id={descriptionId} className={styles.description}>{description}</p>}
-            {error && <p role="alert" className={styles.error}>{error}</p>}
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!pending && !confirmDisabled) onConfirm();
+                }}
+            >
+                <h2 id={titleId} className={styles.title}>{title}</h2>
+                {description && <p id={descriptionId} className={styles.description}>{description}</p>}
+                {children && <div className={styles.body}>{children}</div>}
+                {error && <p role="alert" className={styles.error}>{error}</p>}
 
-            <div className={styles.actions}>
-                <Button
-                    variant={tone === "danger" ? "destructive" : "primary"}
-                    onClick={onConfirm}
-                    disabled={pending}
-                >
-                    {confirmLabel}
-                </Button>
-                <Button variant="secondary" onClick={onCancel} disabled={pending} autoFocus>
-                    {cancelLabel}
-                </Button>
-            </div>
+                <div className={styles.actions}>
+                    <Button
+                        type="submit"
+                        variant={tone === "danger" ? "destructive" : "primary"}
+                        disabled={pending || confirmDisabled}
+                    >
+                        {confirmLabel}
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={onCancel} disabled={pending} autoFocus>
+                        {cancelLabel}
+                    </Button>
+                </div>
+            </form>
         </dialog>
     );
 }
