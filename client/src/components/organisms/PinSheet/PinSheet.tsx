@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import type { PinDetails } from "@/src/api/pins";
+import { deletePin, type PinDetails } from "@/src/api/pins";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
-import { ChevronDown, ExternalLink, Flag, MessageSquare, User } from "@/src/components/atoms/Icon/icons";
+import { ChevronDown, ExternalLink, Flag, MessageSquare, Trash2, User } from "@/src/components/atoms/Icon/icons";
 import { usePinComments } from "@/src/hooks/usePinComments";
 import { usePinDetails } from "@/src/hooks/usePinDetails";
 import { formatDate } from "@/src/utils/format";
@@ -17,6 +17,7 @@ import { Menu, type MenuItem } from "@/src/components/molecules/Menu/Menu";
 import { PlayableCover } from "@/src/components/molecules/PlayableCover/PlayableCover";
 import { ReportForm } from "@/src/components/molecules/ReportForm/ReportForm";
 import { streamingLinks } from "@/src/utils/streaming";
+import { ConfirmDialog } from "@/src/components/molecules/ConfirmDialog/ConfirmDialog";
 import styles from "./pinSheet.module.css";
 
 type PinSheetProps = {
@@ -25,14 +26,33 @@ type PinSheetProps = {
     onClose: () => void;
     onExited: () => void;
     onHeightChange?: (height: number) => void;
+    onDeleted?: (pinId: string) => void;
 };
 
-export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: PinSheetProps) {
+export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange, onDeleted }: PinSheetProps) {
     const state = usePinDetails(pinId);
     const titleId = useId();
     const closeRef = useRef<HTMLButtonElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
     const [report, setReport] = useState({ open: false, key: 0 });
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [isDeleting, startDeleting] = useTransition();
+
+    function handleDelete() {
+        setDeleteError(null);
+        startDeleting(async () => {
+            if (!(await deletePin(pinId))) {
+                setDeleteError("Couldn't delete this pin. Try again.");
+                return;
+            }
+            startDeleting(() => {
+                setConfirmDelete(false);
+                onDeleted?.(pinId);
+            });
+        });
+    }
+
 
     useEffect(() => {
         const previous = document.activeElement as HTMLElement | null;
@@ -86,7 +106,11 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: 
                         className={styles.close}
                     />
                     {state.status === "ready" && (
-                        <PinMenu pin={state.pin} onReport={() => setReport((r) => ({ open: true, key: r.key + 1 }))} />
+                        <PinMenu
+                            pin={state.pin}
+                            onReport={() => setReport((r) => ({ open: true, key: r.key + 1 }))}
+                            onDelete={() => setConfirmDelete(true)}
+                        />
                     )}
                 </div>
 
@@ -111,6 +135,19 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange }: 
                     />
                 )}
             </BottomSheet>
+            <ConfirmDialog
+                open={confirmDelete}
+                title="Delete this pin?"
+                description="Its likes and comments will be deleted too. You cannot undo this."
+                confirmLabel={isDeleting ? "Deleting…" : "Delete pin"}
+                pending={isDeleting}
+                error={deleteError}
+                onConfirm={handleDelete}
+                onCancel={() => {
+                    setConfirmDelete(false);
+                    setDeleteError(null);
+                }}
+            />
         </section>
     );
 }
@@ -203,7 +240,13 @@ function PinInfo({ pin }: { pin: PinDetails }) {
     );
 }
 
-function PinMenu({ pin, onReport }: { pin: PinDetails; onReport: () => void }) {
+type PinMenuProps = {
+    pin: PinDetails;
+    onReport: () => void;
+    onDelete: () => void;
+};
+
+function PinMenu({ pin, onReport, onDelete }: PinMenuProps) {
     const items: MenuItem[] = [
         { label: "View profile", href: profileHref(pin.author.username), icon: <User size={18} /> },
         ...streamingLinks(pin.track).map((link) => ({
@@ -212,7 +255,9 @@ function PinMenu({ pin, onReport }: { pin: PinDetails; onReport: () => void }) {
             external: true,
             icon: <ExternalLink size={18} />,
         })),
-        { label: "Report", onSelect: onReport, icon: <Flag size={18} />, tone: "danger" },
+        pin.canDelete
+            ? { label: "Delete pin", onSelect: onDelete, icon: <Trash2 size={18} />, tone: "danger" }
+            : { label: "Report", onSelect: onReport, icon: <Flag size={18} />, tone: "danger" },
     ];
 
     return <Menu label="Pin options" items={items} className={styles.menu} />;

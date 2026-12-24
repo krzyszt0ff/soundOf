@@ -127,6 +127,13 @@ export default function MapView() {
         router.push(`/drop${query}`);
     }
 
+    const [deletedPinIds, setDeletedPinIds] = useState<ReadonlySet<string>>(() => new Set());
+
+    function handlePinDeleted(pinId: string) {
+        setDeletedPinIds((prev) => new Set(prev).add(pinId));
+        closePinSheet();
+    }
+
     return (
         <div className={styles.mapShell}>
             <MapContainer
@@ -148,6 +155,7 @@ export default function MapView() {
                 <PinsLayer
                     focusPinId={focus?.pinId ?? null}
                     selectedPinId={sheetPinId}
+                    hiddenPinIds={deletedPinIds}
                     scope={scope}
                     onExpandPin={openPinSheet}
                 />
@@ -175,6 +183,7 @@ export default function MapView() {
                     pinId={shownPinId}
                     closing={sheetClosing}
                     onClose={closePinSheet}
+                    onDeleted={handlePinDeleted}
                     onExited={() => {
                         setShownPinId(null);
                         setSheetHeight(0);

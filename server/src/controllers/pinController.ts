@@ -385,17 +385,17 @@ export async function deletePin(req: Request, res: Response) {
         const { count } = await prisma.pin.deleteMany({
             where: {
                 id: pinId,
-                // admin can delete any comment, others only their own
+                // admin can delete any pin, others only their own
                 ...(isAdmin ? {} : { user_id: userId }),
             },
         });
 
         if (count === 0) {
-            return res.status(404).json({ success: false, error: "Comment not found" });
+            return res.status(404).json({ success: false, error: "Pin not found" });
         }
         return res.status(204).send();
     } catch (err) {
-        console.error("Delete comment error:", err);
+        console.error("Delete pin error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }
@@ -544,6 +544,8 @@ export async function getPin(req: Request, res: Response) {
         return res.status(400).json({ success: false, error: z.flattenError(result.error) });
     }
 
+    const isAdmin = req.user?.role === "admin";
+
     try {
         const pin = await prisma.pin.findFirst({
             where: { AND: [{ id: result.data.id }, visiblePinsWhere(viewerId)] },
@@ -560,7 +562,11 @@ export async function getPin(req: Request, res: Response) {
         const { likes, ...rest } = pin;
         return res.status(200).json({
             success: true,
-            pin: { ...rest, liked_by_me: likes.length > 0 },
+            pin: {
+                ...rest,
+                liked_by_me: likes.length > 0,
+                can_delete: isAdmin || rest.user.id === viewerId,
+            },
         });
     } catch (err) {
         console.error("Get pin error:", err);

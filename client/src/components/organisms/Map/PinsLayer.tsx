@@ -13,6 +13,7 @@ type PinsLayerProps = {
     selectedPinId: string | null;
     scope: PinScope;
     onExpandPin: (pin: MapPinData) => void;
+    hiddenPinIds: ReadonlySet<string>;
 };
 
 function toBounds(b: LatLngBounds): Bounds {
@@ -28,7 +29,7 @@ function paddedViewIfZoomedIn(map: LeafletMap): LatLngBounds | null {
     return map.getZoom() >= MIN_ZOOM_FOR_PINS ? map.getBounds().pad(0.5) : null;
 }
 
-export function PinsLayer({ focusPinId, selectedPinId, scope, onExpandPin }: PinsLayerProps) {
+export function PinsLayer({ focusPinId, selectedPinId, scope, onExpandPin, hiddenPinIds }: PinsLayerProps) {
     const map = useMap();
     const [query, setQuery] = useState<LatLngBounds | null>(() => paddedViewIfZoomedIn(map));
     const [pins, setPins] = useState<MapPinData[]>([]);
@@ -57,14 +58,16 @@ export function PinsLayer({ focusPinId, selectedPinId, scope, onExpandPin }: Pin
         return () => controller.abort();
     }, [query, scope]);
 
-    return pins.map((pin) => (
-        <PinMarker
-            key={pin.id}
-            pin={pin}
-            autoOpen={pin.id === openPinId}
-            selected={pin.id === selectedPinId || pin.id === openPinId}
-            onPopupOpen={() => setOpenPinId(pin.id)}
-            onExpand={() => onExpandPin(pin)}
-        />
-    ));
+    return pins
+        .filter((pin) => !hiddenPinIds.has(pin.id))
+        .map((pin) => (
+            <PinMarker
+                key={pin.id}
+                pin={pin}
+                autoOpen={pin.id === openPinId}
+                selected={pin.id === selectedPinId || pin.id === openPinId}
+                onPopupOpen={() => setOpenPinId(pin.id)}
+                onExpand={() => onExpandPin(pin)}
+            />
+        ));
 }

@@ -133,6 +133,7 @@ export type PinDetails = {
     likeCount: number;
     commentCount: number;
     likedByMe: boolean;
+    canDelete: boolean;
 };
 
 export type ServerPinDetails = {
@@ -152,6 +153,7 @@ export type ServerPinDetails = {
     };
     _count: { likes: number; comments: number };
     liked_by_me: boolean;
+    can_delete?: boolean;
 };
 
 type PinDetailsResponse =
@@ -189,6 +191,7 @@ export function toPinDetails(p: ServerPinDetails): PinDetails {
         likeCount: p._count.likes,
         commentCount: p._count.comments,
         likedByMe: p.liked_by_me,
+        canDelete: p.can_delete ?? false,
     };
 }
 
@@ -266,6 +269,18 @@ export async function reportPin(pinId: string, reason: ReportReason, details: st
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ reason, details }),
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}
+
+export async function deletePin(id: string): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/pins/${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            credentials: "include",
         });
         return res.ok;
     } catch {
