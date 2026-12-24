@@ -1,5 +1,8 @@
 import { prisma } from "../lib/prisma.js";
+import type { Prisma } from "../generated/prisma/client.js";
 import type { PinVisibility } from "../generated/prisma/enums.js";
+import { isOnline, sendToUser } from "../realtime/socketServer.js";
+import { notificationSelect, toNotificationResponse } from "./notificationView.js";
 
 // notifications are a side effect: a failure here must never break the action that caused it
 async function safely(label: string, task: () => Promise<unknown>): Promise<void> {
@@ -15,19 +18,86 @@ async function pinOwnerId(pinId: string): Promise<string | null> {
     return pin?.user_id ?? null;
 }
 
+function countUnread(userId: string) {
+    return prisma.notification.count({ where: { recipient_id: userId, read_at: null } });
+}
+
+// PUSHING TO OPEN TABS
+
+async function sendNew(notificationIds: string[]) {
+    if (notificationIds.length === 0) return;
+
+    const rows = await prisma.notification.findMany({
+        where: { id: { in: notificationIds } },
+        select: notificationSelect,
+    });
+    for (const row of rows) {
+        sendToUser(row.recipient_id, {
+            type: "notification:new",
+            notification: toNotificationResponse(row),
+            unread: await countUnread(row.recipient_id),
+        });
+    }
+}
+
+async function sendRemoved(recipientId: string, ids: string[]) {
+    if (ids.length === 0 || !isOnline(recipientId)) return;
+    sendToUser(recipientId, { type: "notification:removed", ids, unread: await countUnread(recipientId) });
+}
+
+export function pushSync(userId: string) {
+    return safely("sync", async () => {
+        if (!isOnline(userId)) return;
+        sendToUser(userId, { type: "notification:sync", unread: await countUnread(userId) });
+    });
+}
+
+export function pushRemoved(userId: string, ids: string[]) {
+    return safely("removed", () => sendRemoved(userId, ids));
+}
+
+//BUILDING BLOCKS
+
+// replaces an earlier notification of the same kind
+async function replace(where: Prisma.NotificationWhereInput, data: Prisma.NotificationUncheckedCreateInput) {
+    const { removedIds, createdId } = await prisma.$transaction(async (tx) => {
+        const old = await tx.notification.findMany({ where, select: { id: true } });
+        const removedIds = old.map((n) => n.id);
+        await tx.notification.deleteMany({ where: { id: { in: removedIds } } });
+        const created = await tx.notification.create({ data, select: { id: true } });
+        return { removedIds, createdId: created.id };
+    });
+
+    // push only after the transaction has committed
+    await sendRemoved(data.recipient_id, removedIds);
+    if (isOnline(data.recipient_id)) await sendNew([createdId]);
+}
+
+async function remove(recipientId: string, where: Prisma.NotificationWhereInput) {
+    const old = await prisma.notification.findMany({
+        where: { ...where, recipient_id: recipientId },
+        select: { id: true },
+    });
+    if (old.length === 0) return;
+
+    const ids = old.map((n) => n.id);
+    await prisma.notification.deleteMany({ where: { id: { in: ids } } });
+    await sendRemoved(recipientId, ids);
+}
+
+// EVENTS
+
 export function notifyFollow(actorId: string, recipientId: string) {
     return safely("follow", () =>
-        prisma.$transaction([
-            prisma.notification.deleteMany({ where: { type: "follow", actor_id: actorId, recipient_id: recipientId } }),
-            prisma.notification.create({ data: { type: "follow", actor_id: actorId, recipient_id: recipientId } }),
-        ]),
+        replace(
+            { type: "follow", actor_id: actorId, recipient_id: recipientId },
+            { type: "follow", actor_id: actorId, recipient_id: recipientId },
+        ),
     );
 }
 
 export function retractFollow(actorId: string, recipientId: string) {
-    return safely("retract follow", () =>
-        prisma.notification.deleteMany({ where: { type: "follow", actor_id: actorId, recipient_id: recipientId } }),
-    );
+    return safely("retract follow", () => remove(recipientId, { type: "follow", actor_id: actorId }));
 }
 
 export function notifyLike(actorId: string, pinId: string) {
@@ -35,19 +105,18 @@ export function notifyLike(actorId: string, pinId: string) {
         const recipientId = await pinOwnerId(pinId);
         if (!recipientId || recipientId === actorId) return;
 
-        await prisma.$transaction([
-            prisma.notification.deleteMany({ where: { type: "pin_like", actor_id: actorId, pin_id: pinId } }),
-            prisma.notification.create({
-                data: { type: "pin_like", actor_id: actorId, recipient_id: recipientId, pin_id: pinId },
-            }),
-        ]);
+        await replace(
+            { type: "pin_like", actor_id: actorId, pin_id: pinId },
+            { type: "pin_like", actor_id: actorId, recipient_id: recipientId, pin_id: pinId },
+        );
     });
 }
 
 export function retractLike(actorId: string, pinId: string) {
-    return safely("retract like", () =>
-        prisma.notification.deleteMany({ where: { type: "pin_like", actor_id: actorId, pin_id: pinId } }),
-    );
+    return safely("retract like", async () => {
+        const recipientId = await pinOwnerId(pinId);
+        if (recipientId) await remove(recipientId, { type: "pin_like", actor_id: actorId, pin_id: pinId });
+    });
 }
 
 export function notifyComment(actorId: string, pinId: string, commentId: string) {
@@ -55,9 +124,11 @@ export function notifyComment(actorId: string, pinId: string, commentId: string)
         const recipientId = await pinOwnerId(pinId);
         if (!recipientId || recipientId === actorId) return;
 
-        await prisma.notification.create({
+        const created = await prisma.notification.create({
             data: { type: "pin_comment", actor_id: actorId, recipient_id: recipientId, pin_id: pinId, comment_id: commentId },
+            select: { id: true },
         });
+        if (isOnline(recipientId)) await sendNew([created.id]);
     });
 }
 
@@ -75,13 +146,16 @@ export function notifyFriendsAboutPin(authorId: string, pinId: string, visibilit
         });
         if (friends.length === 0) return;
 
-        await prisma.notification.createMany({
+        const created = await prisma.notification.createManyAndReturn({
             data: friends.map((f) => ({
                 type: "friend_pin" as const,
                 actor_id: authorId,
                 recipient_id: f.followee_id,
                 pin_id: pinId,
             })),
+            select: { id: true, recipient_id: true },
         });
+
+        await sendNew(created.filter((n) => isOnline(n.recipient_id)).map((n) => n.id));
     });
 }

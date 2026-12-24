@@ -13,6 +13,7 @@ import rateLimit from 'express-rate-limit';
 import { errorHandler } from './middleware/errorHandler.js';
 import { UPLOADS_DIR } from './services/storage/index.js';
 import { requireAuth } from "./middleware/requireAuth.js";
+import { attachRealtime } from './realtime/socketServer.js';
 
 const app = express();
 app.use(express.json());
@@ -48,9 +49,10 @@ async function start() {
     await prisma.$connect();
     console.log('PostgreSQL (Prisma) connected');
 
-    app.listen(env.PORT, () => {
-    console.log(`Server running on http://localhost:${env.PORT}`);
+    const server = app.listen(env.PORT, () => {
+        console.log(`Server running on http://localhost:${env.PORT}`);
     });
+    attachRealtime(server);
 }
 
 start().catch((err) => {
