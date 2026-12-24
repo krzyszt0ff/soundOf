@@ -20,6 +20,8 @@ model UserProfile {
     user            UserCredentials @relation(fields: [id], references: [id], onDelete: Cascade)
     followers       UserFollowing[] @relation("Followee") //who follows me
     following       UserFollowing[] @relation("Follower")  //who I follow
+    notifications      Notification[] @relation("NotificationRecipient")
+    notifications_sent Notification[] @relation("NotificationActor")
     artist          Artist? //user can also be an artist
     pins            Pin[]
     pin_likes       PinLike[]

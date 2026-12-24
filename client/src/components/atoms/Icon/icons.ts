@@ -35,4 +35,5 @@ export {
     Frown,
     ExternalLink,
     Flag,
+    UserPlus,
  } from "lucide-react";

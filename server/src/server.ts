@@ -4,6 +4,7 @@ import profileRouter from './routes/profileRouter.js';
 import musicRouter from './routes/musicRouter.js';
 import pinRouter from './routes/pinRouter.js';
 import feedRouter from './routes/feedRouter.js';
+import notificationRouter from './routes/notificationRouter.js';
 import { env } from './config/env.js';
 import { prisma } from './lib/prisma.js';
 import cors from 'cors';
@@ -12,6 +13,7 @@ import rateLimit from 'express-rate-limit';
 import { errorHandler } from './middleware/errorHandler.js';
 import { UPLOADS_DIR } from './services/storage/index.js';
 import { requireAuth } from "./middleware/requireAuth.js";
+import { attachRealtime } from './realtime/socketServer.js';
 
 const app = express();
 app.use(express.json());
@@ -35,6 +37,7 @@ app.use("/api/profile", profileRouter);
 app.use("/api/music", musicLimiter, requireAuth, musicRouter);
 app.use("/api/pins", pinRouter);
 app.use("/api/feed", requireAuth, feedRouter);
+app.use("/api/notifications", requireAuth, notificationRouter);
 
 app.use(errorHandler);
 
@@ -46,9 +49,10 @@ async function start() {
     await prisma.$connect();
     console.log('PostgreSQL (Prisma) connected');
 
-    app.listen(env.PORT, () => {
-    console.log(`Server running on http://localhost:${env.PORT}`);
+    const server = app.listen(env.PORT, () => {
+        console.log(`Server running on http://localhost:${env.PORT}`);
     });
+    attachRealtime(server);
 }
 
 start().catch((err) => {

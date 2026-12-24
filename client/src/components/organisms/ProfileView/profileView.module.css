@@ -35,8 +35,10 @@
     pointer-events: none;
 }
 
-.nameGroup{
+.nameGroup {
+    display: grid;
     justify-items: center;
+    gap: 0.25rem;
 }
 
 .displayName{

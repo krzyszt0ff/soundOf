@@ -1,0 +1,102 @@
+@layer components {
+    /* phone: top of the screen, the nav sits at the bottom */
+    .region {
+        position: fixed;
+        z-index: var(--z-toast);
+        inset: max(0.75rem, env(safe-area-inset-top)) 0.75rem auto;
+        pointer-events: none;
+    }
+
+    .list {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .toast {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        width: min(24rem, 100%);
+        background: var(--background);
+        border: var(--surface-border);
+        box-shadow: var(--surface-shadow);
+        pointer-events: auto;
+        transition:
+            opacity 200ms ease-out,
+            translate 200ms ease-out;
+    }
+
+    @starting-style {
+        .toast {
+            opacity: 0;
+            translate: 0 -0.75rem;
+        }
+    }
+
+    .link {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.75rem;
+        padding: 0.75rem 0 0.75rem 1rem;
+        color: var(--foreground);
+    }
+
+    .link:focus-visible {
+        outline: 2px solid var(--accent-green-glow);
+        outline-offset: -2px;
+    }
+
+    .icon {
+        margin-top: 0.125rem;
+        color: var(--accent-green-core);
+    }
+
+    .text {
+        display: grid;
+        gap: 0.125rem;
+        min-width: 0;
+    }
+
+    .title {
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .subtitle {
+        overflow: hidden;
+        font-size: 0.75rem;
+        color: var(--foreground-muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .toast .close {
+        margin: 0.25rem;
+    }
+
+    /* desktop: bottom-right corner, newest closest to the corner */
+    @media (width >= 768px) {
+        .region {
+            inset: auto 1.5rem 1.5rem auto;
+            width: 24rem;
+        }
+
+        .list {
+            flex-direction: column-reverse;
+        }
+
+        @starting-style {
+            .toast {
+                translate: 0 0.75rem;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .toast {
+            transition: none;
+        }
+    }
+}

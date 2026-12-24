@@ -1,0 +1,24 @@
+enum NotificationType {
+    follow
+    pin_like
+    pin_comment
+    friend_pin
+}
+
+model Notification {
+    id              String          @id @default (uuid())
+    recipient_id    String
+    actor_id        String
+    type            NotificationType
+    pin_id          String?
+    comment_id      String?
+    created_at      DateTime        @default(now())
+    read_at         DateTime?
+
+    recipient UserProfile @relation("NotificationRecipient", fields: [recipient_id], references: [id], onDelete: Cascade)
+    actor     UserProfile @relation("NotificationActor", fields: [actor_id], references: [id], onDelete: Cascade)
+    pin       Pin?        @relation(fields: [pin_id], references: [id], onDelete: Cascade)
+    comment   PinComment? @relation(fields: [comment_id], references: [id], onDelete: Cascade)
+
+    @@index([recipient_id, created_at(sort: Desc)])
+}

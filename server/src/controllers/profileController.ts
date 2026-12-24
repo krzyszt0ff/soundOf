@@ -7,6 +7,7 @@ import { processAvatar } from "../services/imageService.js";
 import { storage } from "../services/storage/index.js";
 import { visiblePinsWhere } from "../services/pinVisibility.js";
 import { usernameParamsSchema } from "../schemas/profileSchemas.js";
+import { notifyFollow, retractFollow } from "../services/notifications.js";
 import * as z from 'zod';
 
 const profileSelect = {
@@ -166,6 +167,8 @@ export async function followProfile(req: Request, res: Response) {
             update: {},
         });
 
+        await notifyFollow(userId, profile_id);
+
         return res.status(200).json({ success: true, follow })
     } catch (err) {
         console.error("Follow profile error:", err);
@@ -196,6 +199,8 @@ export async function unfollowProfile(req: Request, res: Response) {
         const follow = await prisma.userFollowing.deleteMany({
             where: { follower_id: userId, followee_id: profile_id }
         });
+
+        await retractFollow(userId, profile_id);
 
         return res.status(204).send();
     } catch (err) {
