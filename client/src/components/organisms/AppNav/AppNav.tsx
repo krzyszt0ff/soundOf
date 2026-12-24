@@ -28,7 +28,7 @@ export function AppNav({ user, className }: AppNavProps) {
         <nav aria-label="Main" className={clsx(styles.nav, className)}>
             <ul className={styles.list}>
                 {NAV_ITEMS.map(({ href, label, Icon }) => {
-                    const hasUnread = href === "/notifications" && unread > 0;
+                    const hasUnread = href === "/notifications" && unread > 0 && pathname !== "/notifications";
                     const ItemIcon = hasUnread ? BellDot : Icon;
 
                     return (

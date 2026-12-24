@@ -5,7 +5,7 @@ import styles from "./profileSubpage.module.css";
 
 type ProfileSubpageProps = {
     title: string;
-    backHref: string;
+    backHref?: string;
     action?: ReactNode;
     fill?: boolean;
     children: ReactNode;
@@ -15,7 +15,7 @@ export function ProfileSubpage({ title, backHref, action, fill = false, children
     return (
         <div className={clsx(styles.page, fill && styles.fill)}>
             <header className={styles.header}>
-                <BackLink href={backHref} label="Back to profile" />
+                {backHref && <BackLink href={backHref} label="Back to profile" />}
                 <h1 className={styles.title}>{title}</h1>
                 {action && <div className={styles.action}>{action}</div>}
             </header>

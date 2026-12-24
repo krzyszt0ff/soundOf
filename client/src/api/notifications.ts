@@ -50,7 +50,7 @@ export type NotificationPage = {
     nextCursor: string | null;
 };
 
-type NotificationPageResponse =
+export type NotificationPageResponse =
     | { success: true; notifications: ServerNotification[]; next_cursor: string | null }
     | { success: false; error: unknown };
 
