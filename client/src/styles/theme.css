@@ -43,6 +43,7 @@
   --z-noise: -1; /* noise overlay */
   --z-dropdown: 5; /* as the name suggests, for dropdown menus */
   --z-nav: 10; /* app navigation, above page contents */
+  --z-toast: 20; /* toasts, above the nav */
 
     /* NOISE */
   --noise-image: url('/noise.jpg');

@@ -12,43 +12,15 @@ import {
 } from "@/src/api/notifications";
 import { Button } from "@/src/components/atoms/Button/Button";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
-import { MapPin, MessageSquare, Star, Trash2, UserPlus } from "@/src/components/atoms/Icon/icons";
+import { Trash2 } from "@/src/components/atoms/Icon/icons";
 import { ConfirmDialog } from "@/src/components/molecules/ConfirmDialog/ConfirmDialog";
 import { ProfileSubpage } from "@/src/components/organisms/ProfileSubpage/ProfileSubpage";
 import { useNotifications, useRealtimeMessages } from "@/src/components/providers/NotificationsProvider";
 import { formatRelativeTime } from "@/src/utils/format";
-import { pinHref, profileHref } from "@/src/utils/routes";
+import { describeNotification } from "@/src/utils/notificationDisplay";
 import styles from "./notificationsView.module.css";
 
 type ListStatus = "idle" | "loading" | "error";
-
-type NotificationDisplay = {
-    Icon: LucideIcon;
-    title: string;
-    subtitle: string | null;
-    href: string;
-};
-
-function describeNotification(n: AppNotification): NotificationDisplay {
-    const who = n.actor.username;
-    const pinLink = n.pin ? pinHref(n.pin) : profileHref(who);
-
-    switch (n.type) {
-        case "follow":
-            return { Icon: UserPlus, title: `${who} started following you`, subtitle: null, href: profileHref(who) };
-        case "pin_like":
-            return { Icon: Star, title: `${who} liked your pin`, subtitle: n.pin?.trackName ?? null, href: pinLink };
-        case "pin_comment":
-            return {
-                Icon: MessageSquare,
-                title: `${who} commented on your pin`,
-                subtitle: n.comment && `“${n.comment}”`,
-                href: pinLink,
-            };
-        case "friend_pin":
-            return { Icon: MapPin, title: `${who} dropped a new pin`, subtitle: n.pin?.trackName ?? null, href: pinLink };
-    }
-}
 
 type NotificationsViewProps = {
     initialPage: NotificationPage | null;
