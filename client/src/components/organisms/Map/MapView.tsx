@@ -84,8 +84,13 @@ export default function MapView() {
     }, [focus]);
 
     function openPinSheet(pin: MapPinData) {
-        sheetPushedRef.current = true;
-        window.history.pushState(null, "", `?${pinQuery(pin)}`);
+        const url = `?${pinQuery(pin)}`;
+        if (sheetPinId) {
+            window.history.replaceState(null, "", url);
+        } else {
+            sheetPushedRef.current = true;
+            window.history.pushState(null, "", url);
+        }
     }
 
     function closePinSheet() {
