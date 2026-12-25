@@ -3,7 +3,7 @@ import { cache } from "react";
 import type { CurrentUser } from "@/src/types/user";
 import { storageUrl } from "../urls";
 import { serverFetch } from "./serverFetch";
-
+import { toLevel, type ServerLevel } from "../profile";
 
 type ProfileResponse = {
     profile: {
@@ -12,6 +12,7 @@ type ProfileResponse = {
         bio: string | null;
         user: { username: string };
         _count: { followers: number; following: number; pins: number };
+        level: ServerLevel;
     };
 };
 
@@ -30,6 +31,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
             followers: profile._count.followers,
             following: profile._count.following,
             pins: profile._count.pins,
+            level: toLevel(profile.level),
         };
     } catch {
         return null;

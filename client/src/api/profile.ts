@@ -2,7 +2,7 @@ import { env } from "@/src/config/env";
 import { storageUrl } from "./urls";
 import { toPinSummary, type PinSummary, type ServerPinSummary } from "./pins";
 import { parseApiError, type FieldErrors } from "./errors";
-import type { PublicProfile } from "@/src/types/user";
+import type { Level, PublicProfile } from "@/src/types/user";
 
 export type UploadAvatarResult =
   | { ok: true }
@@ -49,6 +49,17 @@ export type ServerProfileListItem = {
     followed_by_me: boolean;
     follows_me: boolean;
 };
+
+export type ServerLevel = {
+    xp: number;
+    level: number;
+    level_start: number;
+    next_level_at: number;
+};
+
+export function toLevel(l: ServerLevel): Level {
+    return { level: l.level, xp: l.xp, levelStart: l.level_start, nextLevelAt: l.next_level_at };
+}
 
 export function toProfileListItem(p: ServerProfileListItem): ProfileListItem {
     return {
@@ -187,6 +198,7 @@ export type ServerPublicProfile = {
     is_me: boolean;
     followed_by_me: boolean;
     follows_me: boolean;
+    level: ServerLevel;
 };
 
 export function toPublicProfile(p: ServerPublicProfile): PublicProfile {
@@ -202,6 +214,7 @@ export function toPublicProfile(p: ServerPublicProfile): PublicProfile {
         isMe: p.is_me,
         followedByMe: p.followed_by_me,
         followsMe: p.follows_me,
+        level: toLevel(p.level),
     };
 }
 

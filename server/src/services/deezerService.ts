@@ -12,6 +12,12 @@ export class DeezerError extends Error {
     }
 }
 
+export interface DeezerArtist {
+    id: number;
+    name: string;
+    nb_fan: number;
+}
+
 export interface DeezerArtistRef {
     id: number;
     name: string;
@@ -96,7 +102,7 @@ export const searchTracks = (q: string, limit = 25, index = 0) =>
 export const searchArtists = (q: string, limit = 25, index = 0) =>
     deezerGet("/search/artist", { q, limit, index });
 
-export const getArtist = (id: number) => deezerGet(`/artist/${id}`);
+export const getArtist = (id: number) => deezerGet<DeezerArtist>(`/artist/${id}`);
 export const getArtistAlbums = (id: number) => deezerGet(`/artist/${id}/albums`);
 export const getAlbum = (id: number) => deezerGet<DeezerAlbum>(`/album/${id}`);
 export const getTrack = (id: number) => deezerGet<DeezerTrack>(`/track/${id}`);

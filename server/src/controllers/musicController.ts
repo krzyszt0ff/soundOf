@@ -5,6 +5,7 @@ import { trackSearchSchema, deezerTrackIdSchema } from "../schemas/trackSchemas.
 import { prisma } from "../lib/prisma.js";
 import { resizeDeezerCover } from "../services/deezerService.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import { previewDropXp } from "../services/xp.js";
 
 export async function searchTracks(req: Request, res: Response) {
     const result = trackSearchSchema.safeParse(req.query);
@@ -147,5 +148,25 @@ export async function streamTrackPreview(req: Request, res: Response) {
         }
         console.error("Deezer preview stream error:", err);
         return res.status(502).json({ success: false, error: "Music provider unavailable" });
+    }
+}
+
+export async function getTrackDropXp(req: Request, res: Response) {
+    const userId = req.user?.id;
+    if (!userId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
+    const result = deezerTrackIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(result.error) });
+    }
+
+    try {
+        const preview = await previewDropXp(userId, result.data.deezerId);
+        return res.status(200).json({ success: true, preview });
+    } catch (err) {
+        console.error("Drop XP preview error:", err);
+        return res.status(500).json({ success: false, error: "Couldn't estimate XP" });
     }
 }

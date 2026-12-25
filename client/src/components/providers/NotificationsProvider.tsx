@@ -36,7 +36,7 @@ export function NotificationsProvider({ initialUnread, children }: Notifications
     const listenersRef = useRef(new Set<Listener>());
 
     const handleMessage = useEffectEvent((message: RealtimeMessage) => {
-        setUnread(message.unread);
+        if ("unread" in message) setUnread(message.unread);
         for (const listener of listenersRef.current) listener(message);
     });
 

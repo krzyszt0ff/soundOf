@@ -28,6 +28,8 @@ model UserProfile {
     pin_comments    PinComment[]
     pin_views       PinView[]
     pin_reports     PinReport[]
+    xp_events       XpEvent[] @relation("XpEarner")
+    xp_given        XpEvent[] @relation("XpActor")
 }
 
 model UserFollowing {

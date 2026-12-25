@@ -8,6 +8,8 @@ import { storage } from "../services/storage/index.js";
 import { visiblePinsWhere } from "../services/pinVisibility.js";
 import { usernameParamsSchema } from "../schemas/profileSchemas.js";
 import { notifyFollow, retractFollow } from "../services/notifications.js";
+import { totalXp } from "../services/xp.js";
+import { levelInfo } from "../services/levels.js";
 import * as z from 'zod';
 
 const profileSelect = {
@@ -117,11 +119,11 @@ export async function viewProfile(req: Request, res: Response) {
     const targetId = profile_id === "me" ? userId : profile_id;
 
     try {
-        const profile = await prisma.userProfile.findUnique({
-            where: { id: targetId },
-            select: profileSelect,
-        });
-    
+        const [profile, xp] = await Promise.all([
+            prisma.userProfile.findUnique({ where: { id: targetId }, select: profileSelect }),
+            totalXp(targetId),
+        ]);
+
         if (!profile) {
             return res.status(404).json({
                 success: false,
@@ -129,7 +131,7 @@ export async function viewProfile(req: Request, res: Response) {
             })
         }
 
-        return res.status(200).json({ success: true, profile })
+        return res.status(200).json({ success: true, profile: { ...profile, level: levelInfo(xp) } });
 
     } catch(err) {
         console.error("Search profile error:", err);
@@ -379,9 +381,15 @@ export async function viewProfileByUsername(req: Request, res: Response) {
             return res.status(404).json({ success: false, error: "Profile not found" });
         }
 
+        const xp = await totalXp(account.profile.id);
+
         return res.status(200).json({
             success: true,
-            profile: { ...withRelation(account.profile, viewerId), username: account.username },
+            profile: {
+                ...withRelation(account.profile, viewerId),
+                username: account.username,
+                level: levelInfo(xp),
+            },
         });
     } catch (err) {
         console.error("View profile by username error:", err);

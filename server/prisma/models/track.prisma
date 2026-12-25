@@ -9,6 +9,7 @@ model Track {
     album           Album @relation(fields: [album_id], references: [id], onDelete: Cascade)
     artists         TrackArtist[]
     pins            Pin[]
+    xp_events       XpEvent[]
 
     @@unique([album_id, position_in_album])
 }
@@ -29,6 +30,8 @@ model Artist {
     name            String
     user_id         String? @unique//an artist can link their user account
     deezer_id       String? @unique
+    fans            Int?      // Deezer fan count, used to tell how niche the artist is
+    fans_updated_at DateTime? // when `fans` was last fetched
 
     tracks          TrackArtist[]
     albums          AlbumArtist[]

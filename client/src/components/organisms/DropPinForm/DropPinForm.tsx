@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { LatLngTuple } from "leaflet";
 import { createPin, type PinVisibility } from "@/src/api/pins";
@@ -17,6 +17,7 @@ import { LocationPickerLoader } from "@/src/components/organisms/Map/LocationPic
 import { TrackSearch } from "@/src/components/organisms/TrackSearch/TrackSearch";
 import { DEFAULT_PIN_HUE } from "@/src/config/map";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
+import { useDropXpPreview, type XpPreviewState } from "@/src/hooks/useDropXpPreview";
 import clsx from "clsx";
 import styles from "./dropPinForm.module.css";
 
@@ -53,6 +54,8 @@ export function DropPinForm({ initialCenter }: DropPinFormProps) {
     const descriptionId = useId();
     const counterId = useId();
     const hueId = useId();
+
+    const xpPreview = useDropXpPreview(track?.deezerId ?? null);
 
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -106,17 +109,18 @@ export function DropPinForm({ initialCenter }: DropPinFormProps) {
 
                 <div className={styles.fields}>
                     <section className={styles.section}>
-                    {track ? (
-                        <div className={styles.selectedField}>
-                            <p className={styles.label}>song</p>
-                            <div className={styles.selectedTrack}>
-                                <TrackRow track={track} />
-                                <IconButton label="Change song" icon={<X size={20} />} onClick={() => setTrack(null)} />
+                        {track ? (
+                            <div className={styles.selectedField}>
+                                <p className={styles.label}>song</p>
+                                <div className={styles.selectedTrack}>
+                                    <TrackRow track={track} />
+                                    <IconButton label="Change song" icon={<X size={20} />} onClick={() => setTrack(null)} />
+                                </div>
                             </div>
-                        </div>
-                    ) : (
-                        <TrackSearch onSelect={setTrack} />
-                    )}
+                        ) : (
+                            <TrackSearch onSelect={setTrack} />
+                        )}
+                        <XpHint state={xpPreview} />
                     </section>
 
                     <div className={styles.section}>
@@ -163,4 +167,30 @@ export function DropPinForm({ initialCenter }: DropPinFormProps) {
             </form>
         </div>
     );
+}
+
+function nicheLabel(score: number): string {
+    if (score >= 0.6) return "underground artist";
+    if (score >= 0.4) return "niche artist";
+    if (score >= 0.2) return "known artist";
+    return "mainstream artist";
+}
+
+function XpHint({ state }: { state: XpPreviewState }) {
+    let content: ReactNode = null;
+
+    if (state.status === "idle") {
+        content = "posting niche artists earns you more XP";
+    } else if (state.status === "loading") {
+        content = "checking how niche this is…";
+    } else if (state.status === "ready") {
+        const { xp, status, nicheScore } = state.preview;
+        const label = nicheLabel(nicheScore);
+
+        if (status === "ok") content = <><span className={styles.xpAmount}>+{xp} XP</span> · {label}</>;
+        else if (status === "already_earned") content = `${label} · XP already earned`;
+        else content = `${label} · daily XP limit hit`;
+    }
+
+    return <p role="status" className={styles.xp}>{content}</p>;
 }
