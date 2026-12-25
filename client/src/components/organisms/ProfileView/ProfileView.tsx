@@ -6,11 +6,12 @@ import { Avatar } from "@/src/components/atoms/Avatar/Avatar";
 import { ChevronRight } from "@/src/components/atoms/Icon/icons";
 import { PinCard } from "@/src/components/molecules/PinCard/PinCard";
 import { formatCount } from "@/src/utils/format";
+import { LevelBar } from "../../molecules/LevelBar/LevelBar";
 import styles from "./profileView.module.css";
 
 export type ProfileSummary = Pick<
     CurrentUser,
-    "username" | "displayName" | "avatarUrl" | "bio" | "followers" | "following" | "pins"
+    "username" | "displayName" | "avatarUrl" | "bio" | "followers" | "following" | "pins" | "level"
 >;
 
 type ProfileViewProps = {
@@ -43,6 +44,8 @@ export function ProfileView({ profile, pins, basePath, actions, menu, badge, emp
                 <p className={styles.username}>{profile.username}</p>
                 {badge}
             </div>
+
+            <LevelBar level={profile.level} />
 
             <div className={styles.profileButtons}>{actions}</div>
 
