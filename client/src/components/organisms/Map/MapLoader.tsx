@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { LocationGate } from "@/src/components/organisms/LocationGate/LocationGate";
 import styles from "./map.module.css";
 
 const MapView = dynamic(() => import("./MapView"), {
@@ -9,5 +10,9 @@ const MapView = dynamic(() => import("./MapView"), {
 });
 
 export function MapLoader() {
-    return <MapView />;
+    return (
+        <LocationGate allowLastKnown>
+            <MapView />
+        </LocationGate>
+    );
 }

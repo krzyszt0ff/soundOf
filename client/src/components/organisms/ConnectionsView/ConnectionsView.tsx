@@ -1,6 +1,7 @@
 import { getFollowList } from "@/src/api/server/profile";
 import { FollowList } from "@/src/components/organisms/FollowList/FollowList";
 import { SwipeTabs } from "@/src/components/organisms/SwipeTabs/SwipeTabs";
+import { FollowRelationsProvider } from "@/src/components/providers/FollowRelationsProvider";
 
 type ConnectionsViewProps = {
     profileId: string;
@@ -15,24 +16,33 @@ export async function ConnectionsView({ profileId, basePath, initial, emptyText 
         getFollowList(profileId, "following"),
     ]);
 
+    const relations = Object.fromEntries(
+        [...(followers ?? []), ...(following ?? [])].map((user) => [
+            user.id,
+            { followedByMe: user.followedByMe, followsMe: user.followsMe },
+        ]),
+    );
+
     return (
-        <SwipeTabs
-            label="Connections"
-            initialIndex={initial === "followers" ? 0 : 1}
-            tabs={[
-                {
-                    id: "followers",
-                    label: "followers",
-                    href: `${basePath}/followers`,
-                    content: <FollowList users={followers} emptyText={emptyText.followers} />,
-                },
-                {
-                    id: "following",
-                    label: "following",
-                    href: `${basePath}/following`,
-                    content: <FollowList users={following} emptyText={emptyText.following} />,
-                },
-            ]}
-        />
+        <FollowRelationsProvider initial={relations}>
+            <SwipeTabs
+                label="Connections"
+                initialIndex={initial === "followers" ? 0 : 1}
+                tabs={[
+                    {
+                        id: "followers",
+                        label: "followers",
+                        href: `${basePath}/followers`,
+                        content: <FollowList users={followers} emptyText={emptyText.followers} />,
+                    },
+                    {
+                        id: "following",
+                        label: "following",
+                        href: `${basePath}/following`,
+                        content: <FollowList users={following} emptyText={emptyText.following} />,
+                    },
+                ]}
+            />
+        </FollowRelationsProvider>
     );
 }

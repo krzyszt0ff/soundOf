@@ -1,4 +1,5 @@
 import { env } from "@/src/config/env";
+import { parseApiError } from "./errors";
 
 export type LoginCredentials = {
     identifier: string;
@@ -82,14 +83,27 @@ function parseServerError(error: unknown): { error: string | null; fieldErrors: 
     return { error: "Something went wrong", fieldErrors: {} };
 }
 
-export async function deleteAccount(): Promise<boolean> {
+export type DeleteAccountResult =
+    | { ok: true }
+    | { ok: false; error: string | null; passwordError?: string };
+
+export async function deleteAccount(password: string): Promise<DeleteAccountResult> {
     try {
         const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/account/me`, {
             method: "DELETE",
             credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password }),
         });
-        return res.ok;
+        if (res.ok) return { ok: true };
+
+        const json: { error?: unknown } | null = await res.json().catch(() => null);
+        const { error, fieldErrors } = parseApiError(json?.error, ["password"]);
+
+        return fieldErrors.password
+            ? { ok: false, error: null, passwordError: fieldErrors.password }
+            : { ok: false, error: error ?? "Couldn't delete your account. Try again." };
     } catch {
-        return false;
+        return { ok: false, error: "Couldn't reach the server. Check your connection." };
     }
 }

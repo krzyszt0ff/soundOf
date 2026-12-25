@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { fetchFeed, type FeedPin, type FeedQuery } from "@/src/api/feed";
-import { DEFAULT_CENTER } from "@/src/config/map";
 import { useGeolocation, type GeoState } from "./useGeolocation";
 
 const FEED_PAGE_SIZE = 2;
@@ -9,8 +8,11 @@ const NO_PINS: FeedPin[] = [];
 export type FeedOrigin = {
     lat: number;
     lon: number;
-    source: "device" | "fallback";
 };
+
+function resolveOrigin(geo: GeoState): FeedOrigin | null {
+    return geo.status === "ready" ? { lat: geo.position.lat, lon: geo.position.lng } : null;
+}
 
 type FeedState = {
     origin: FeedOrigin;
@@ -22,17 +24,6 @@ type FeedState = {
 };
 
 export type FeedStatus = "locating" | "loading" | "error" | "idle";
-
-function resolveOrigin(geo: GeoState): FeedOrigin | null {
-    switch (geo.status) {
-        case "locating":
-            return null;
-        case "ready":
-            return { lat: geo.position.lat, lon: geo.position.lng, source: "device" };
-        default:
-            return { lat: DEFAULT_CENTER[0], lon: DEFAULT_CENTER[1], source: "fallback" };
-    }
-}
 
 function startFeed(origin: FeedOrigin, includeSeen: boolean): FeedState {
     const first: FeedQuery = { lat: origin.lat, lon: origin.lon, includeSeen };
@@ -104,7 +95,6 @@ export function useFeed() {
         pins: feed?.pins ?? NO_PINS,
         hasMore: feed !== null && feed.next !== null,
         includeSeen: feed?.includeSeen ?? false,
-        originSource: feed?.origin.source ?? null,
         loadMore,
         restart,
         updatePin,

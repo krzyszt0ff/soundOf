@@ -23,8 +23,9 @@ export const paginationQuerySchema = z.object({
     offset: z.coerce.number().int().min(0).default(0),
 });
 
-export const searchProfileSchema = paginationQuerySchema.extend({
+export const searchProfileSchema = z.object({
     q: z.string().trim().min(1).max(50),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
 export const usernameParamsSchema = z.object({

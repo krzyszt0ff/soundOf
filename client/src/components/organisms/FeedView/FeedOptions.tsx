@@ -5,6 +5,7 @@ import { Button } from "@/src/components/atoms/Button/Button";
 import { ArrowLeft, EighthNotes, ExternalLink, Flag, Frown, MapPin, User } from "@/src/components/atoms/Icon/icons";
 import { ReportForm } from "@/src/components/molecules/ReportForm/ReportForm";
 import { pinHref, profileHref } from "@/src/utils/routes";
+import { streamingLinks } from "@/src/utils/streaming";
 import styles from "./feedOptions.module.css";
 
 type FeedOptionsProps = {
@@ -15,19 +16,6 @@ type FeedOptionsProps = {
 };
 
 type OptionsView = "main" | "streaming" | "report" | "reported";
-
-type StreamingLink = { label: string; href: string };
-
-function streamingLinks(pin: FeedPin): StreamingLink[] {
-    const query = encodeURIComponent(`${pin.track.artists.join(" ")} ${pin.track.title}`);
-    return [
-        ...(pin.track.deezerId !== null
-            ? [{ label: "Deezer", href: `https://www.deezer.com/track/${pin.track.deezerId}` }]
-            : []),
-        { label: "Spotify", href: `https://open.spotify.com/search/${query}` },
-        { label: "YouTube Music", href: `https://music.youtube.com/search?q=${query}` },
-    ];
-}
 
 export function FeedOptions({ pin, onNotInterested, onReported, onDone }: FeedOptionsProps) {
     const [view, setView] = useState<OptionsView>("main");
@@ -64,7 +52,7 @@ export function FeedOptions({ pin, onNotInterested, onReported, onDone }: FeedOp
                         <ArrowLeft size={20} /> back
                     </button>
                 </li>
-                {streamingLinks(pin).map((link) => (
+                {streamingLinks(pin.track).map((link) => (
                     <li key={link.label}>
                         <a className={styles.item} href={link.href} target="_blank" rel="noopener noreferrer">
                             <ExternalLink size={20} /> {link.label}

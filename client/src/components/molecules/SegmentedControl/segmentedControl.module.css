@@ -52,4 +52,12 @@
     opacity: 0;
     pointer-events: none;
   }
+
+  .iconsOnly .options {
+    background: color-mix(in srgb, var(--background) 85%, transparent);
+  }
+
+  .iconsOnly .option {
+    padding: 0.5rem 0.875rem;
+  }
 }

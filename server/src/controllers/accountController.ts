@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import * as z from 'zod';
 import bcrypt from "bcrypt";
 import { credentialsSchema } from "../schemas/credentialsSchema.js";
-import { loginSchema } from "../schemas/loginSchema.js";
+import { deleteAccountSchema, loginSchema } from "../schemas/loginSchema.js";
 import { prisma } from "../lib/prisma.js";
 import { userRoleOptions } from "../enums.js"
 import jwt from "jsonwebtoken";
@@ -10,6 +10,7 @@ import { env } from '../config/env.js';
 import { Prisma } from "../generated/prisma/client.js";
 import { authCookieOptions } from "../config/cookies.js";
 import { storage } from "../services/storage/index.js";
+import rateLimit from "express-rate-limit";
 
 const SALT_ROUNDS = 12;
 const DUMMY_HASH = bcrypt.hashSync("dummy", SALT_ROUNDS);
@@ -109,10 +110,12 @@ export function logout(req: Request, res: Response) {
     return res.status(200).json({ success: true });
 }
 
-// test function, to delete in the future :((
-export function hello(req : Request, res: Response) {
-    return res.json({message: "Hejka patrzcie na mn umiem backend!!!"});
-}
+export const deleteAccountLimiter = rateLimit({
+    windowMs: 15 * 60_000,
+    limit: 5,
+    skipSuccessfulRequests: true,
+    message: { success: false, error: "Too many attempts, try again later" },
+});
 
 export async function deleteAccount(req: Request, res: Response) {
     const userId = req.user?.id;
@@ -120,16 +123,32 @@ export async function deleteAccount(req: Request, res: Response) {
         return res.status(401).json({ success: false, error: "Unauthorized!" });
     }
 
+    const result = deleteAccountSchema.safeParse(req.body ?? {});
+    if (!result.success) {
+        return res.status(400).json({ success: false, error: z.flattenError(result.error) });
+    }
+
     try {
-        const profile = await prisma.userProfile.findUnique({
+        const credentials = await prisma.userCredentials.findUnique({
             where: { id: userId },
-            select: { avatar_key: true },
+            select: { password_hash: true, profile: { select: { avatar_key: true } } },
         });
+        if (!credentials) {
+            return res.status(404).json({ success: false, error: "Account not found" });
+        }
+
+        const isMatch = await bcrypt.compare(result.data.password, credentials.password_hash);
+        if (!isMatch) {
+            return res.status(403).json({
+                success: false,
+                error: { formErrors: [], fieldErrors: { password: ["Incorrect password"] } },
+            });
+        }
 
         await prisma.userCredentials.delete({ where: { id: userId } });
 
-        if (profile?.avatar_key) {
-            await storage.remove(profile.avatar_key).catch((err) => {
+        if (credentials.profile?.avatar_key) {
+            await storage.remove(credentials.profile.avatar_key).catch((err) => {
                 console.error("Avatar cleanup failed:", err);
             });
         }

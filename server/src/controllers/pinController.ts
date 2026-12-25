@@ -7,7 +7,7 @@ import { ensureTrackFromDeezer } from "../services/trackService.js";
 import { DeezerError } from "../services/deezerService.js";
 import { paginationQuerySchema, profileIdSchema } from "../schemas/profileSchemas.js";
 import { canViewPin, visiblePinsSql, visiblePinsWhere } from "../services/pinVisibility.js";
-import { PIN_SORTS, userPinsQuerySchema } from "../schemas/pinSchemas.js";
+import { PIN_SORTS, userPinsQuerySchema, PIN_SCOPES } from "../schemas/pinSchemas.js";
 import { dismissPinFor } from "../services/pinViews.js";
 import { notifyComment, notifyFriendsAboutPin, notifyLike, retractLike } from "../services/notifications.js";
 
@@ -385,17 +385,17 @@ export async function deletePin(req: Request, res: Response) {
         const { count } = await prisma.pin.deleteMany({
             where: {
                 id: pinId,
-                // admin can delete any comment, others only their own
+                // admin can delete any pin, others only their own
                 ...(isAdmin ? {} : { user_id: userId }),
             },
         });
 
         if (count === 0) {
-            return res.status(404).json({ success: false, error: "Comment not found" });
+            return res.status(404).json({ success: false, error: "Pin not found" });
         }
         return res.status(204).send();
     } catch (err) {
-        console.error("Delete comment error:", err);
+        console.error("Delete pin error:", err);
         return res.status(500).json({ success: false, error: "Database error occurred" });
     }
 }
@@ -475,6 +475,22 @@ export async function getUserPins(req: Request, res: Response) {
     }
 }
 
+type PinScope = (typeof PIN_SCOPES)[number];
+
+function scopeSql(scope: PinScope, viewerId: string): Prisma.Sql {
+    switch (scope) {
+        case "all":
+            return Prisma.empty;
+        case "mine":
+            return Prisma.sql`AND p.user_id = ${viewerId}`;
+        case "friends":
+            return Prisma.sql`
+                AND EXISTS (SELECT 1 FROM "UserFollowing" f WHERE f.follower_id = ${viewerId} AND f.followee_id = p.user_id)
+                AND EXISTS (SELECT 1 FROM "UserFollowing" f WHERE f.follower_id = p.user_id AND f.followee_id = ${viewerId})
+            `;
+    }
+}
+
 export async function getPinsInBounds(req: Request, res: Response) {
     const viewerId = req.user?.id;
     if (!viewerId) {
@@ -485,7 +501,7 @@ export async function getPinsInBounds(req: Request, res: Response) {
         return res.status(400).json({ success: false, error: z.flattenError(result.error) });
     }
 
-    const { minLat, minLon, maxLat, maxLon, limit } = result.data;
+    const { minLat, minLon, maxLat, maxLon, limit, scope } = result.data;
 
     try {
         const rows = await prisma.$queryRaw<{ id: string }[]>`
@@ -495,6 +511,7 @@ export async function getPinsInBounds(req: Request, res: Response) {
                   && ST_MakeEnvelope(${minLon}::float8, ${minLat}::float8,
                                      ${maxLon}::float8, ${maxLat}::float8, 4326)
               AND ${visiblePinsSql(viewerId)}
+              ${scopeSql(scope, viewerId)}
             ORDER BY p.publish_date DESC
             LIMIT ${limit}::int
         `;
@@ -527,6 +544,8 @@ export async function getPin(req: Request, res: Response) {
         return res.status(400).json({ success: false, error: z.flattenError(result.error) });
     }
 
+    const isAdmin = req.user?.role === "admin";
+
     try {
         const pin = await prisma.pin.findFirst({
             where: { AND: [{ id: result.data.id }, visiblePinsWhere(viewerId)] },
@@ -543,7 +562,11 @@ export async function getPin(req: Request, res: Response) {
         const { likes, ...rest } = pin;
         return res.status(200).json({
             success: true,
-            pin: { ...rest, liked_by_me: likes.length > 0 },
+            pin: {
+                ...rest,
+                liked_by_me: likes.length > 0,
+                can_delete: isAdmin || rest.user.id === viewerId,
+            },
         });
     } catch (err) {
         console.error("Get pin error:", err);

@@ -85,10 +85,6 @@ export function FeedView() {
 
     return (
         <div className={styles.root}>
-            {feed.originSource === "fallback" && (
-                <p className={styles.notice}>Location unavailable, showing pins around Białystok.</p>
-            )}
-
             <div
                 ref={scrollerRef}
                 className={styles.scroller}

@@ -1,6 +1,5 @@
 import { TileLayer } from "react-leaflet";
 import { env } from "@/src/config/env";
-import styles from "./map.module.css";
 
 
 const ATTRIBUTION =
@@ -12,7 +11,8 @@ export function DarkTiles() {
         <TileLayer
             url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${env.NEXT_PUBLIC_CARTO_KEY}`}
             attribution={ATTRIBUTION}
-            maxZoom={20}
+            maxNativeZoom={17}
+            maxZoom={19}
         />
     );
 }

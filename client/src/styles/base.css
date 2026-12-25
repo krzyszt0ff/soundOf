@@ -4,11 +4,20 @@
     color: var(--foreground);
     font-family: var(--font-body);
     caret-color: var(--accent-green-glow);
+    overscroll-behavior: none;
+  }
+
+  /* inside the app the document itself never scrolls: only the app's <main> does */
+  html:has([data-app-shell]) {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
   }
 
   /* SCROLLBAR */
   html {
     scrollbar-color: var(--accent-green-core) transparent;
+    overscroll-behavior: none;
   }
 
   * {
@@ -33,6 +42,15 @@
     background-size: auto;
     mix-blend-mode: overlay;
     z-index: var(--z-noise);
+    pointer-events: none;
+  }
+
+  html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--background);
+    z-index: var(--z-backdrop);
     pointer-events: none;
   }
 
