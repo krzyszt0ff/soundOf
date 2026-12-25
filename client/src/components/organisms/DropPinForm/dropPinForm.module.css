@@ -104,4 +104,17 @@
         top: 1rem;
         --picker-ratio: 1;
     }
+
+    .xp {
+        min-height: 1lh;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 0.75rem;
+        color: var(--foreground-muted);
+    }
+
+    .xpAmount {
+        color: var(--accent-green-core);
+    }
 }

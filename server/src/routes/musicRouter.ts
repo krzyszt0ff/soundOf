@@ -1,5 +1,5 @@
 import express from "express";
-import { getTrackPreview, streamTrackPreview, searchTracks, getRecentTracks } from "../controllers/musicController.js";
+import { getTrackPreview, streamTrackPreview, searchTracks, getRecentTracks, getTrackDropXp } from "../controllers/musicController.js";
 
 const router = express.Router();
 
@@ -21,5 +21,10 @@ router.get("/tracks/:deezerId/preview/audio", streamTrackPreview);
 // last songs pinned by a logged in user (from database, no Deezer API)
 // OUTPUT: success: true, tracks OR success: false, error
 router.get("/tracks/recent", getRecentTracks);
+
+// how much XP dropping this track would earn the logged in user right now
+// INPUT (params): deezerId
+// OUTPUT: success: true, preview: { niche_score, xp, status } OR success: false, error
+router.get("/tracks/:deezerId/xp", getTrackDropXp);
 
 export default router;

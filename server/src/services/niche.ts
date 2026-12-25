@@ -11,34 +11,45 @@ export function nicheScore(fans: number): number {
     return Math.min(1, Math.max(0, score));
 }
 
-// fan count of the track's main artist, fetched from Deezer when ours is missing or stale
-async function mainArtistFans(trackId: string): Promise<number | null> {
-    const link = await prisma.trackArtist.findUnique({
-        where: { track_id_position: { track_id: trackId, position: 0 } },
-        select: { artist: { select: { id: true, deezer_id: true, fans: true, fans_updated_at: true } } },
-    });
-    const artist = link?.artist;
-    if (!artist) return null;
+function isFresh(updatedAt: Date | null): boolean {
+    return updatedAt !== null && Date.now() - updatedAt.getTime() < FANS_MAX_AGE_MS;
+}
 
-    const fresh =
-        artist.fans_updated_at !== null && Date.now() - artist.fans_updated_at.getTime() < FANS_MAX_AGE_MS;
-    if (artist.fans !== null && fresh) return artist.fans;
-    if (!artist.deezer_id) return artist.fans;
+// fan count of a Deezer artist: our stored count while it's fresh, otherwise asked from Deezer.
+// also works for artists we haven't imported yet, which the drop-form preview needs
+async function fansOfDeezerArtist(deezerArtistId: number): Promise<number | null> {
+    const stored = await prisma.artist.findUnique({
+        where: { deezer_id: String(deezerArtistId) },
+        select: { id: true, fans: true, fans_updated_at: true },
+    });
+    if (stored && stored.fans !== null && isFresh(stored.fans_updated_at)) return stored.fans;
 
     try {
-        const { nb_fan } = await deezer.getArtist(Number(artist.deezer_id));
-        await prisma.artist.update({
-            where: { id: artist.id },
-            data: { fans: nb_fan, fans_updated_at: new Date() },
-        });
+        const { nb_fan } = await deezer.getArtist(deezerArtistId);
+        if (stored) {
+            await prisma.artist.update({
+                where: { id: stored.id },
+                data: { fans: nb_fan, fans_updated_at: new Date() },
+            });
+        }
         return nb_fan;
     } catch (err) {
         console.error("Artist fans refresh failed:", err);
-        return artist.fans;
+        return stored?.fans ?? null; // a stale count beats none
     }
 }
 
-export async function trackNicheScore(trackId: string): Promise<number> {
-    const fans = await mainArtistFans(trackId);
-    return fans === null ? 0 : nicheScore(fans);
+// how niche a Deezer track's main artist is. The main artist is picked exactly like
+// ensureTrackFromDeezer picks it, so the preview and the saved pin always agree
+export async function nicheScoreOfDeezerTrack(deezerTrackId: number): Promise<number> {
+    try {
+        const track = await deezer.getTrack(deezerTrackId);
+        const mainArtist = track.contributors?.[0] ?? track.artist;
+        const fans = await fansOfDeezerArtist(mainArtist.id);
+        // unknown popularity earns no bonus, so missing data can't become a way to farm XP
+        return fans === null ? 0 : nicheScore(fans);
+    } catch (err) {
+        console.error("Niche score failed:", err);
+        return 0;
+    }
 }

@@ -64,3 +64,28 @@ export async function fetchRecentTracks(signal?: AbortSignal): Promise<TrackResu
 export function previewAudioUrl(deezerId: number): string {
     return `${env.NEXT_PUBLIC_SERVER_URL}/api/music/tracks/${deezerId}/preview/audio`;
 }
+
+export type DropXpStatus = "ok" | "already_earned" | "daily_limit";
+
+export type DropXpPreview = {
+    nicheScore: number;
+    xp: number;
+    status: DropXpStatus;
+};
+
+type ServerDropXpPreview = {
+    niche_score: number;
+    xp: number;
+    status: DropXpStatus;
+};
+
+export async function fetchDropXpPreview(deezerId: number, signal?: AbortSignal): Promise<DropXpPreview> {
+    const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/music/tracks/${deezerId}/xp`, {
+        signal,
+        credentials: "include",
+    });
+    if (!res.ok) throw new Error(`XP preview failed: ${res.status}`);
+
+    const { preview } = (await res.json()) as { preview: ServerDropXpPreview };
+    return { nicheScore: preview.niche_score, xp: preview.xp, status: preview.status };
+}

@@ -10,7 +10,7 @@ import { canViewPin, visiblePinsSql, visiblePinsWhere } from "../services/pinVis
 import { PIN_SORTS, userPinsQuerySchema, PIN_SCOPES } from "../schemas/pinSchemas.js";
 import { dismissPinFor } from "../services/pinViews.js";
 import { notifyComment, notifyFriendsAboutPin, notifyLike, retractLike } from "../services/notifications.js";
-import { trackNicheScore } from "../services/niche.js";
+import { nicheScoreOfDeezerTrack } from "../services/niche.js";
 import { awardPinDrop, awardPinLike } from "../services/xp.js";
 
 export const pinSelect = {
@@ -88,7 +88,7 @@ export async function createPin(req: Request, res: Response) {
 
     try {
         const trackId = await ensureTrackFromDeezer(deezer_track_id);
-        const nicheScore = await trackNicheScore(trackId);
+        const nicheScore = await nicheScoreOfDeezerTrack(deezer_track_id);
 
         const pin = await prisma.pin.create({
             data: {
