@@ -61,3 +61,11 @@ export function awardPinLike(likerId: string, pinId: string): Promise<number> {
         return count > 0 ? amount : 0;
     });
 }
+
+export async function totalXp(userId: string): Promise<number> {
+    const { _sum } = await prisma.xpEvent.aggregate({
+        where: { user_id: userId },
+        _sum: { amount: true },
+    });
+    return _sum.amount ?? 0; // SUM over zero rows is NULL, not 0
+}
