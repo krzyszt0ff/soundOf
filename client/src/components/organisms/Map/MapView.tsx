@@ -63,6 +63,10 @@ function initialViewport(params: ReadonlyURLSearchParams, focus: MapFocus | null
         return { center: [geo.position.lat, geo.position.lng], zoom: USER_ZOOM, follow: true };
     }
 
+    if (geo.status === "locating" && geo.lastKnown) {
+        return { center: [geo.lastKnown.lat, geo.lastKnown.lng], zoom: USER_ZOOM, follow: true };
+    }
+
     return { center: DEFAULT_CENTER, zoom: 13, follow: true };
 }
 

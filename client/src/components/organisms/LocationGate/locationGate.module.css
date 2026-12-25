@@ -1,0 +1,44 @@
+@layer components {
+    .screen {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1rem;
+        padding: 2rem 1.5rem;
+        text-align: center;
+    }
+
+    .icon {
+        color: var(--accent-green-core);
+    }
+
+    .spin {
+        color: var(--accent-green-core);
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { rotate: 360deg; }
+    }
+
+    .title {
+        font-size: 1.25rem;
+        color: var(--foreground);
+    }
+
+    .text {
+        max-width: 36ch;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: var(--foreground-muted);
+        text-wrap: pretty;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .spin {
+            animation: none;
+        }
+    }
+}
