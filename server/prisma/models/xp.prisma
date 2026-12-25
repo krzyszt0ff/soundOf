@@ -1,0 +1,25 @@
+enum XpReason {
+    pin_drop // dropping a pin
+    pin_like // someone else liking your pin
+}
+
+// a ledger: every row is one award, and a user's XP is the sum of their rows
+model XpEvent {
+    id         String   @id @default(uuid())
+    user_id    String   // who earned it
+    amount     Int
+    reason     XpReason
+    pin_id     String?
+    track_id   String?  // pin_drop only: each track pays out once per user
+    actor_id   String?  // pin_like only: who liked the pin
+    created_at DateTime @default(now())
+
+    user  UserProfile  @relation("XpEarner", fields: [user_id], references: [id], onDelete: Cascade)
+    actor UserProfile? @relation("XpActor", fields: [actor_id], references: [id], onDelete: SetNull)
+    pin   Pin?         @relation(fields: [pin_id], references: [id], onDelete: SetNull)
+    track Track?       @relation(fields: [track_id], references: [id], onDelete: SetNull)
+
+    @@unique([user_id, reason, track_id])   // one drop award per track
+    @@unique([reason, pin_id, actor_id])    // one like award per person per pin
+    @@index([user_id, reason, created_at])  // "how many drop awards in the last 24 h"
+}

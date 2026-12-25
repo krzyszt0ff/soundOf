@@ -10,6 +10,8 @@ import { canViewPin, visiblePinsSql, visiblePinsWhere } from "../services/pinVis
 import { PIN_SORTS, userPinsQuerySchema, PIN_SCOPES } from "../schemas/pinSchemas.js";
 import { dismissPinFor } from "../services/pinViews.js";
 import { notifyComment, notifyFriendsAboutPin, notifyLike, retractLike } from "../services/notifications.js";
+import { trackNicheScore } from "../services/niche.js";
+import { awardPinDrop, awardPinLike } from "../services/xp.js";
 
 export const pinSelect = {
     id: true,
@@ -86,6 +88,7 @@ export async function createPin(req: Request, res: Response) {
 
     try {
         const trackId = await ensureTrackFromDeezer(deezer_track_id);
+        const nicheScore = await trackNicheScore(trackId);
 
         const pin = await prisma.pin.create({
             data: {
@@ -94,15 +97,20 @@ export async function createPin(req: Request, res: Response) {
                 description,
                 visibility,
                 hue,
+                niche_score: nicheScore,
                 track: { connect: { id: trackId } },
                 user: { connect: { id: userId } },
             },
             select: pinSelect,
         });
 
+        
+        const xpGained = await awardPinDrop(userId, { id: pin.id, trackId, nicheScore });
+
         await notifyFriendsAboutPin(userId, pin.id, visibility);
 
-        return res.status(201).json({ success: true, pin });
+        return res.status(201).json({ success: true, pin, xp_gained: xpGained });
+
     } catch (err) {
         if (err instanceof DeezerError) {
             if (err.code === 800) {
@@ -200,6 +208,9 @@ export async function likePin(req: Request, res: Response) {
         });
 
         await notifyLike(userId, pinId);
+
+        await notifyLike(userId, pinId);
+        await awardPinLike(userId, pinId);
 
         return res.status(201).json({ success: true, pinLike });
 
