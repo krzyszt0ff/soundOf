@@ -62,6 +62,18 @@ export function toProfileListItem(p: ServerProfileListItem): ProfileListItem {
     };
 }
 
+export async function searchProfiles(query: string, signal?: AbortSignal): Promise<ProfileListItem[]> {
+    const params = new URLSearchParams({ q: query });
+    const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/profile/search?${params}`, {
+        signal,
+        credentials: "include",
+    });
+    if (!res.ok) throw new Error(`Profile search failed: ${res.status}`);
+
+    const json = (await res.json()) as { profiles: ServerProfileListItem[] };
+    return json.profiles.map(toProfileListItem);
+}
+
 export async function setFollowing(profileId: string, follow: boolean): Promise<boolean> {
     try {
         const res = await fetch(`${env.NEXT_PUBLIC_SERVER_URL}/api/profile/${encodeURIComponent(profileId)}/follow`, {

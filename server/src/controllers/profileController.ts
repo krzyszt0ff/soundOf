@@ -280,6 +280,14 @@ export function getFollowing(req: Request, res: Response) {
     return listFollows(req, res, "following");
 }
 
+type NameMatch = { startsWith: string } | { contains: string };
+
+// matches the username or the display name, ignoring letter case
+function nameMatches(match: NameMatch): Prisma.UserProfileWhereInput {
+    const filter = { ...match, mode: "insensitive" as const };
+    return { OR: [{ user: { username: filter } }, { display_name: filter }] };
+}
+
 export async function searchProfiles(req: Request, res: Response) {
     const userId = req.user?.id;
     if (!userId) {
@@ -291,22 +299,40 @@ export async function searchProfiles(req: Request, res: Response) {
         return res.status(400).json({ success: false, error: z.flattenError(result.error) });
     }
 
-    const { q, limit, offset } = result.data;
+    const { q, limit } = result.data;
+    const select = relatedProfileSelect(userId);
 
     try {
-        const profiles = await prisma.userProfile.findMany({
-            where: {
-                OR: [
-                    { display_name: { contains: q, mode: "insensitive" } },
-                    { user: { username: { contains: q, mode: "insensitive" } } },
-                ],
-            },
-            select: miniProfileSelect,
+        // names that start with the query are the better matches, so they go first
+        const starting = await prisma.userProfile.findMany({
+            where: { AND: [{ id: { not: userId } }, nameMatches({ startsWith: q })] },
+            select,
             orderBy: { user: { username: "asc" } },
             take: limit,
-            skip: offset,
         });
 
+        // the rest of the list: names that only contain the query somewhere inside
+        const containing =
+            starting.length < limit
+                ? await prisma.userProfile.findMany({
+                      where: {
+                          AND: [
+                              { id: { notIn: [userId, ...starting.map((p) => p.id)] } },
+                              nameMatches({ contains: q }),
+                          ],
+                      },
+                      select,
+                      orderBy: { user: { username: "asc" } },
+                      take: limit - starting.length,
+                  })
+                : [];
+
+        // an exact username beats everything else
+        const exact = q.toLowerCase();
+        const isExact = (row: { user: { username: string } }) => row.user.username.toLowerCase() === exact;
+        const rows = [...starting, ...containing].sort((a, b) => Number(isExact(b)) - Number(isExact(a)));
+
+        const profiles = rows.map((row) => withRelation(row, userId));
         return res.status(200).json({ success: true, profiles });
     } catch (err) {
         console.error("Search profiles error:", err);
