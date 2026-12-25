@@ -1,5 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { nicheScoreOfDeezerTrack } from "./niche.js";
+import { isOnline, sendToUser } from "../realtime/socketServer.js";
+import { levelInfo } from "./levels.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DROP_AWARDS_PER_DAY = 5; // pins past this still get posted, they just don't earn XP
@@ -34,6 +36,18 @@ async function dropAwardsToday(userId: string): Promise<number> {
     });
 }
 
+async function announceXp(userId: string, amount: number, reason: "pin_drop" | "pin_like") {
+    if (!isOnline(userId)) return;
+    try {
+        const total = await totalXp(userId);
+        const level = levelInfo(total);
+        const leveledUp = level.level > levelInfo(total - amount).level;
+        sendToUser(userId, { type: "xp:gained", amount, reason, level, leveled_up: leveledUp });
+    } catch (err) {
+        console.error("XP announce error:", err);
+    }
+}
+
 // returns the XP actually awarded: 0 past the daily limit or when this track already paid out
 export function awardPinDrop(userId: string, pin: DroppedPin): Promise<number> {
     return safely("pin drop", async () => {
@@ -45,7 +59,9 @@ export function awardPinDrop(userId: string, pin: DroppedPin): Promise<number> {
             data: [{ user_id: userId, amount, reason: "pin_drop", pin_id: pin.id, track_id: pin.trackId }],
             skipDuplicates: true, // this user already earned XP for this track
         });
-        return count > 0 ? amount : 0;
+        if (count === 0) return 0;
+        await announceXp(userId, amount, "pin_drop");
+        return amount;
     });
 }
 
@@ -63,7 +79,9 @@ export function awardPinLike(likerId: string, pinId: string): Promise<number> {
             data: [{ user_id: pin.user_id, amount, reason: "pin_like", pin_id: pinId, actor_id: likerId }],
             skipDuplicates: true, // this person's like already paid out (like -> unlike -> like)
         });
-        return count > 0 ? amount : 0;
+        if (count === 0) return 0;
+        await announceXp(pin.user_id, amount, "pin_like");
+        return amount;
     });
 }
 
