@@ -18,6 +18,7 @@ import { PlayableCover } from "@/src/components/molecules/PlayableCover/Playable
 import { ReportForm } from "@/src/components/molecules/ReportForm/ReportForm";
 import { streamingLinks } from "@/src/utils/streaming";
 import { ConfirmDialog } from "@/src/components/molecules/ConfirmDialog/ConfirmDialog";
+import { useDragToClose } from "@/src/hooks/useDragToClose";
 import styles from "./pinSheet.module.css";
 
 type PinSheetProps = {
@@ -34,6 +35,8 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange, on
     const titleId = useId();
     const closeRef = useRef<HTMLButtonElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
+    const drag = useDragToClose(sectionRef, onClose);
+
     const [report, setReport] = useState({ open: false, key: 0 });
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -97,7 +100,7 @@ export function PinSheet({ pinId, closing, onClose, onExited, onHeightChange, on
             aria-label={ready ? undefined : "Pin details"}
         >
             <div className={styles.scroller}>
-                <div className={styles.topBar}>
+                <div className={styles.topBar} {...drag}>
                     <IconButton
                         ref={closeRef}
                         label="Close details"

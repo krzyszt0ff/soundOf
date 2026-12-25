@@ -94,8 +94,15 @@
 }
 
 .popupTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: 100%;
     font-size: 1.125rem;
     color: var(--foreground);
+    overflow-wrap: anywhere;
 }
 
 .popupMeta {
@@ -164,6 +171,7 @@
 
 .locateButton[aria-pressed="true"] {
     color: var(--accent-green-core);
+    top: calc(env(safe-area-inset-top) + 1rem);
 }
 
 .locateButton {
@@ -190,6 +198,7 @@
     left: 50%;
     translate: -50% 0;
     z-index: 1100;
+    top: calc(env(safe-area-inset-top) + 1rem);
 }
 
 .pinSelected > span {

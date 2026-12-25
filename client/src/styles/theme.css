@@ -41,6 +41,7 @@
   /* LAYERS */
   --z-decor: -2; /* stuff under the noise layer, eg. image glow */
   --z-noise: -1; /* noise overlay */
+  --z-backdrop: -3; /* the dark layer under everything decorative */
   --z-dropdown: 5; /* as the name suggests, for dropdown menus */
   --z-nav: 10; /* app navigation, above page contents */
   --z-toast: 20; /* toasts, above the nav */

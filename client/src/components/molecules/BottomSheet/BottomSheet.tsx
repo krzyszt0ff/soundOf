@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import clsx from "clsx";
 import { ChevronDown } from "@/src/components/atoms/Icon/icons";
 import { IconButton } from "@/src/components/atoms/IconButton/IconButton";
+import { useDragToClose } from "@/src/hooks/useDragToClose";
 import styles from "./bottomSheet.module.css";
 
 type BottomSheetProps = {
@@ -14,6 +15,7 @@ type BottomSheetProps = {
 
 export function BottomSheet({ open, onClose, label, children, className }: BottomSheetProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const drag = useDragToClose(dialogRef, () => dialogRef.current?.close());
 
     // keep the native dialog in sync with the open prop
     useEffect(() => {
@@ -34,12 +36,14 @@ export function BottomSheet({ open, onClose, label, children, className }: Botto
             }}
         >
             <div className={styles.inner}>
-                <IconButton
-                    label="Close"
-                    icon={<ChevronDown size={24} />}
-                    onClick={() => dialogRef.current?.close()}
-                    className={styles.close}
-                />
+                <div className={styles.handle} {...drag}>
+                    <IconButton
+                        label="Close"
+                        icon={<ChevronDown size={24} />}
+                        onClick={() => dialogRef.current?.close()}
+                        className={styles.close}
+                    />
+                </div>
                 {children}
             </div>
         </dialog>

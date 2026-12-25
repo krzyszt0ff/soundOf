@@ -18,6 +18,7 @@ export function PinPopup({ pin, onExpand }: PinPopupProps) {
             className={styles.pinPopup}
             closeButton={false}
             minWidth={160}
+            maxWidth={240}
         >
             <div className={styles.popupContent}>
                 <IconButton

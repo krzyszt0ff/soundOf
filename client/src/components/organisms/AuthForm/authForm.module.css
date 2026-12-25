@@ -19,10 +19,7 @@
 .panel {
     width: 100%;
     align-items: stretch;
-    align-items: stretch;
-    flex: 1 1 auto;
-    max-height: calc(100cqi * 10 / 9);
-    min-height: min-content;   
+    flex: 0 1 calc(100cqi * 10 / 9);
 }
 
 .title {

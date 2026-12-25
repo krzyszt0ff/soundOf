@@ -21,6 +21,7 @@
         grid-auto-rows: 100%;
         overflow-y: auto;
         overscroll-behavior-y: contain;
+        overflow-x: hidden;
         scroll-snap-type: y mandatory;
         scrollbar-width: none;
         position: relative;
