@@ -180,7 +180,7 @@ function XpHint({ state }: { state: XpPreviewState }) {
     let content: ReactNode = null;
 
     if (state.status === "idle") {
-        content = "niche artists earn more XP";
+        content = "posting niche artists earns you more XP";
     } else if (state.status === "loading") {
         content = "checking how niche this is…";
     } else if (state.status === "ready") {
