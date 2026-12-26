@@ -5,7 +5,7 @@ import type { ChangeEvent } from "react";
 import { Button } from "../../atoms/Button/Button";
 import { Upload, User } from "lucide-react";
 import styles from "./avatarUpload.module.css";
-import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, validateImage } from "@/src/utils/imageFile";
+import { ACCEPTED_IMAGE_TYPES, validateImage } from "@/src/utils/imageFile";
 
 type AvatarUploadProps = {
     label?: string;
@@ -31,7 +31,11 @@ export function AvatarUpload({ label = "Profile picture", onFileChange }: Avatar
         e.target.value = "";
         if (!file) return;
 
-        validateImage(file);
+        const problem = validateImage(file);
+        if (problem) {
+            setError(problem);
+            return;
+        }
 
         setError(null);
         setPreviewUrl(URL.createObjectURL(file));

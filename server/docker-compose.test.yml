@@ -1,0 +1,16 @@
+# Osobna baza tylko do testów. Port 5433, żeby nie kolidowała z Twoją bazą na 5432.
+services:
+  test-db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data # dane tylko w pamięci: szybciej i nic nie zostaje na dysku
+    healthcheck:
+      # -h localhost: gotowość dopiero po zakończeniu inicjalizacji, która działa bez TCP
+      test: ["CMD-SHELL", "pg_isready -h localhost -U test"]
+      interval: 1s
+      retries: 60
