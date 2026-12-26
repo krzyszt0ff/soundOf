@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-export const usernameSchema = z.string().nonempty()
+export const usernameSchema = z.string().trim().toLowerCase().nonempty()
     .min(3, "Username cannot be shorter than 3 characters!")
     .max(32, "Username cannot be longer than 32 characters!")
     .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers and underscores!");
