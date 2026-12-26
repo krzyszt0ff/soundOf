@@ -1,6 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#0c0c0c",
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,6 +19,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "soundOf",
   description: "discover songs shared around you",
+  appleWebApp: { title: "soundOf" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
