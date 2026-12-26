@@ -305,12 +305,13 @@ export async function searchProfiles(req: Request, res: Response) {
     }
 
     const { q, limit } = result.data;
+    const pattern = q.replace(/[\\%_]/g, "\\$&");
     const select = relatedProfileSelect(userId);
 
     try {
         // names that start with the query are the better matches, so they go first
         const starting = await prisma.userProfile.findMany({
-            where: { AND: [{ id: { not: userId } }, nameMatches({ startsWith: q })] },
+            where: { AND: [{ id: { not: userId } }, nameMatches({ startsWith: pattern })] },
             select,
             orderBy: { user: { username: "asc" } },
             take: limit,
@@ -323,7 +324,7 @@ export async function searchProfiles(req: Request, res: Response) {
                       where: {
                           AND: [
                               { id: { notIn: [userId, ...starting.map((p) => p.id)] } },
-                              nameMatches({ contains: q }),
+                              nameMatches({ contains: pattern }),
                           ],
                       },
                       select,
