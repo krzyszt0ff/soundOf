@@ -128,6 +128,11 @@ export async function createPin(req: Request, res: Response) {
 }
 
 export async function getNearbyPins(req: Request, res: Response) {
+    const viewerId = req.user?.id;
+    if (!viewerId) {
+        return res.status(401).json({ success: false, error: "Unauthorized!" });
+    }
+
     const result = nearbyPinSchema.safeParse(req.query);
     if(!result.success) {
         return res.status(400).json({ success: false, error: z.flattenError(result.error) });
@@ -156,6 +161,7 @@ export async function getNearbyPins(req: Request, res: Response) {
                       center.geom::geography,
                       ${radius}::float8
                   )
+              AND ${visiblePinsSql(viewerId)}
             ORDER BY distance
             LIMIT ${limit}::int
         `;
@@ -206,8 +212,6 @@ export async function likePin(req: Request, res: Response) {
             create: { user_id: userId, pin_id: pinId },
             update: {},
         });
-
-        await notifyLike(userId, pinId);
 
         await notifyLike(userId, pinId);
         await awardPinLike(userId, pinId);

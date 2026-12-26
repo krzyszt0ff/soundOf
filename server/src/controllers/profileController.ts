@@ -12,13 +12,13 @@ import { totalXp } from "../services/xp.js";
 import { levelInfo } from "../services/levels.js";
 import * as z from 'zod';
 
-const profileSelect = {
+const profileSelect = (viewerId: string) => ({
     avatar_key: true,
     display_name: true,
     user: { select: { username: true } },
     bio: true,
-    _count: { select: { followers: true, following: true, pins: true } }
-} satisfies Prisma.UserProfileSelect;
+    _count: { select: { followers: true, following: true, pins: { where: visiblePinsWhere(viewerId) } } },
+}) satisfies Prisma.UserProfileSelect;
 
 const miniProfileSelect = {
     id: true,
@@ -120,7 +120,7 @@ export async function viewProfile(req: Request, res: Response) {
 
     try {
         const [profile, xp] = await Promise.all([
-            prisma.userProfile.findUnique({ where: { id: targetId }, select: profileSelect }),
+            prisma.userProfile.findUnique({ where: { id: targetId }, select: profileSelect(userId) }),
             totalXp(targetId),
         ]);
 
@@ -173,6 +173,9 @@ export async function followProfile(req: Request, res: Response) {
 
         return res.status(200).json({ success: true, follow })
     } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+        return res.status(404).json({ success: false, error: "Profile not found" });
+}
         console.error("Follow profile error:", err);
         return res.status(500).json({ 
             success: false, 
