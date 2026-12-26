@@ -2,9 +2,9 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchPinsInBounds, type MapPinData } from "@/src/api/pins";
-import type LocationPickerType from "@/src/components/organisms/Map/LocationPicker";
+import LocationPicker from "@/src/components/organisms/Map/LocationPicker";
 import { LocateButton } from "@/src/components/organisms/Map/LocateButton";
-import type MapViewType from "@/src/components/organisms/Map/MapView";
+import MapView from "@/src/components/organisms/Map/MapView";
 import type { GeoState } from "@/src/hooks/useGeolocation";
 
 // Leaflet jest prawdziwy, ale jsdom nie rysuje. Sprawdzamy więc logikę (co, gdzie i kiedy),
@@ -31,11 +31,9 @@ const pin = (id: string, change: Partial<MapPinData> = {}): MapPinData => ({
     author: { username: "ola", displayName: null }, publishedAt: "2026-03-05T12:00:00Z", hue: 135, ...change,
 });
 
-let MapView: typeof MapViewType;
-let LocationPicker: typeof LocationPickerType;
-let fetchMock: ReturnType<typeof vi.mocked<typeof fetchPinsInBounds>>;
+const fetchMock = vi.mocked(fetchPinsInBounds);
 
-beforeEach(async () => {
+beforeEach(() => {
     // jsdom nie liczy układu strony, a mapa o rozmiarze 0x0 nie ma granic
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(800);
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
@@ -43,11 +41,6 @@ beforeEach(async () => {
     window.history.replaceState(null, "", "/");
     state.geo = { status: "error" } satisfies GeoState;
     state.push.mockReset();
-    // MapView pamięta wybrany filtr w zmiennej modułu
-    vi.resetModules();
-    MapView = (await import("@/src/components/organisms/Map/MapView")).default;
-    LocationPicker = (await import("@/src/components/organisms/Map/LocationPicker")).default;
-    fetchMock = vi.mocked((await import("@/src/api/pins")).fetchPinsInBounds);
     fetchMock.mockReset().mockResolvedValue([]);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -112,6 +105,8 @@ describe("MapView: piny", () => {
         unmount();
         render(<MapView />);
         expect(screen.getByRole("radio", { name: "My pins" })).toBeChecked(); // wybór przetrwał zmianę strony
+        // MapView pamięta filtr w zmiennej modułu, więc przywracamy go dla następnych testów
+        await userEvent.click(screen.getByRole("radio", { name: "All pins" }));
     });
 
     it("błąd pobierania nie wywraca mapy", async () => {

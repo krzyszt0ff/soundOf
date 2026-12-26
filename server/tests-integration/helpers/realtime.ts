@@ -10,11 +10,12 @@ export async function startRealtime() {
     attachRealtime(server);
     await new Promise<void>((resolve) => server.listen(0, resolve)); // 0 = dowolny wolny port
     const { port } = server.address() as AddressInfo;
+    const url = `ws://localhost:${port}/ws`;
     const sockets: WebSocket[] = [];
 
     // Zwraca listę odebranych wiadomości albo rzuca błąd, gdy serwer odrzuci połączenie
     async function connect(cookie: string, origin = "http://localhost:3000"): Promise<RealtimeMessage[]> {
-        const ws = new WebSocket(`ws://localhost:${port}/ws`, { headers: { cookie, origin } });
+        const ws = new WebSocket(url, { headers: { cookie, origin } });
         const messages: RealtimeMessage[] = [];
         ws.on("message", (data) => messages.push(JSON.parse(data.toString())));
         await new Promise((resolve, reject) => ws.once("open", resolve).once("error", reject));
@@ -27,5 +28,5 @@ export async function startRealtime() {
         await new Promise((resolve) => server.close(resolve));
     }
 
-    return { connect, stop };
+    return { url, connect, stop };
 }

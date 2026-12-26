@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { login } from "@/src/api/auth";
@@ -79,7 +79,7 @@ describe("FollowButton", () => {
         setFollowingMock.mockResolvedValue(false);
         render(<FollowButton profileId="1" username="ola" initial={{ followedByMe: false, followsMe: false }} />);
         await userEvent.click(button());
-        expect(button()).toHaveAttribute("data-state", "follow");
+        await waitFor(() => expect(button()).toHaveAttribute("data-state", "follow"));
     });
 
     it("dwa przyciski tej samej osoby w providerze zmieniają się razem", async () => {
@@ -92,7 +92,9 @@ describe("FollowButton", () => {
             </FollowRelationsProvider>,
         );
         await userEvent.click(screen.getAllByRole("button")[0]);
-        for (const b of screen.getAllByRole("button")) expect(b).toHaveAttribute("data-state", "following");
+        await waitFor(() => {
+            for (const b of screen.getAllByRole("button")) expect(b).toHaveAttribute("data-state", "following");
+        });
     });
 });
 

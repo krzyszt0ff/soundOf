@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteAccount, register } from "@/src/api/auth";
@@ -57,7 +57,7 @@ describe("RegisterForm", () => {
     it("różne hasła: błąd bez pytania serwera, wpisane dane zostają", async () => {
         render(<RegisterForm />);
         await fill("inne12345");
-        expect(screen.getByLabelText("Repeat password")).toHaveAccessibleDescription("Passwords don't match");
+        await waitFor(() => expect(screen.getByLabelText("Repeat password")).toHaveAccessibleDescription("Passwords don't match"));
         expect(screen.getByLabelText("Username")).toHaveValue("jan");
         expect(register).not.toHaveBeenCalled();
     });
@@ -66,7 +66,7 @@ describe("RegisterForm", () => {
         vi.mocked(register).mockResolvedValue({ ok: false, error: null, fieldErrors: { email: "Bad email" } });
         render(<RegisterForm />);
         await fill();
-        expect(screen.getByLabelText("E-mail")).toHaveAccessibleDescription("Bad email");
+        await waitFor(() => expect(screen.getByLabelText("E-mail")).toHaveAccessibleDescription("Bad email"));
         expect(router.push).not.toHaveBeenCalled();
     });
 
@@ -117,7 +117,7 @@ describe("DropPinForm", () => {
         await click("pick song");
         await userEvent.type(screen.getByLabelText(/description/), "hej");
         await click("drop");
-        expect(screen.getByRole("alert")).toHaveTextContent("Music provider unavailable");
+        await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Music provider unavailable"));
         expect(screen.getByLabelText(/description/)).toHaveValue("hej");
         expect(router.push).not.toHaveBeenCalled();
     });
@@ -129,7 +129,7 @@ describe("DropPinForm", () => {
     ] as const)("podpowiedź XP dla %o", async (preview, text) => {
         vi.mocked(fetchDropXpPreview).mockResolvedValue(preview);
         await click("pick song");
-        expect(await screen.findByRole("status")).toHaveTextContent(text);
+        await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(text));
     });
 });
 
@@ -163,7 +163,7 @@ describe("EditProfileForm", () => {
         const { container } = setup();
         await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, png);
         await userEvent.click(save());
-        expect(screen.getByLabelText("Username")).toHaveAccessibleDescription("Taken");
+        await waitFor(() => expect(screen.getByLabelText("Username")).toHaveAccessibleDescription("Taken"));
         expect(uploadAvatar).not.toHaveBeenCalled();
     });
 
@@ -173,7 +173,7 @@ describe("EditProfileForm", () => {
         setup();
         await click("remove photo");
         await userEvent.click(save());
-        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't remove your photo");
+        await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Couldn't remove your photo"));
         expect(router.push).not.toHaveBeenCalled();
     });
 
@@ -189,7 +189,7 @@ describe("EditProfileForm", () => {
 
             await userEvent.type(password(), "zle");
             await click("Delete my account");
-            expect(password()).toHaveAccessibleDescription("Incorrect password");
+            await waitFor(() => expect(password()).toHaveAccessibleDescription("Incorrect password"));
             expect(router.replace).not.toHaveBeenCalled();
         });
 
@@ -235,8 +235,8 @@ describe("ReportForm", () => {
         vi.mocked(reportPin).mockResolvedValue(false);
         await userEvent.click(screen.getByRole("radio", { name: "Something else" }));
         await click("report");
-        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't send the report");
-        expect(screen.getByRole("button", { name: "report" })).toBeEnabled();
+        await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Couldn't send the report"));
+        await waitFor(() => expect(screen.getByRole("button", { name: "report" })).toBeEnabled());
         expect(onReported).not.toHaveBeenCalled();
     });
 });
@@ -257,7 +257,7 @@ describe("CommentsPanel", () => {
         setup();
         await userEvent.type(input(), "  super {Enter}");
         expect(onAdd).toHaveBeenCalledWith("super");
-        expect(input()).toHaveValue("");
+        await waitFor(() => expect(input()).toHaveValue(""));
     });
 
     it("nie wysyła samych spacji", async () => {
@@ -270,7 +270,7 @@ describe("CommentsPanel", () => {
         onAdd.mockResolvedValue("Couldn't reach the server");
         setup();
         await userEvent.type(input(), "super{Enter}");
-        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach the server");
+        await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach the server"));
         expect(input()).toHaveValue("super");
     });
 
